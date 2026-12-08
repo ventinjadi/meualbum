@@ -1,0 +1,11 @@
+{
+  "id": "./",
+  "name": "Mural — Murais dos sonhos e inspiração",
+  "short_name": "Mural",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F4EEE4",
+  "theme_color": "#8b2f3c",
+  "icons": [{"src": "icon.svg","sizes": "any","type": "image/svg+xml","purpose": "any"}]
+}

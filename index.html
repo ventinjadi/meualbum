@@ -1,0 +1,71 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1"><meta name="theme-color" content="#8b2f3c"><title>Mural · Murais dos sonhos e inspiração</title><meta name="mural-version" content="1"><link rel="icon" href="icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.svg"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=DM+Sans:wght@400;600&family=Fraunces:opsz,wght@9..144,500&family=Pinyon+Script&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#f4eee4;--ink:#3a3330;--muted:#7d716a;--card:#fffdf8;--line:#e3d9cc;--acc:#8b2f3c;--acc2:#f6e3e3;--soft:#efe6da}
+html,body{height:100%}body{margin:0;background:var(--bg);color:var(--ink);font:15px 'DM Sans',system-ui,sans-serif}
+h1,h2,h3,p{margin:0}h1,h2{font-family:Fraunces,Georgia,serif;font-weight:500}
+button,input,select,textarea{font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;min-width:0}
+button{cursor:pointer;font-weight:600;background:var(--soft);border-color:transparent}button.primary{background:var(--acc);color:#fff}button.danger{background:#f9e5e5;color:#a33540}button.ghost{background:transparent}
+input,select,textarea{width:100%}label{display:block;font-weight:600;margin:12px 0 5px;font-size:13px}
+.muted{color:var(--muted)}.error{color:#a33540;white-space:pre-wrap;font-size:13px;margin-top:8px}
+.row{display:flex;align-items:center;gap:8px}.row.between{justify-content:space-between}.grow{flex:1;min-width:0}
+header.top{display:flex;align-items:center;gap:12px;padding:16px 18px 6px;max-width:1100px;margin:auto}header.top img{width:46px}header.top h1{font-size:28px}header.top small{color:var(--muted)}
+.login{max-width:400px;margin:30px auto;padding:22px;background:var(--card);border:1px solid var(--line);border-radius:22px}.login img{width:90px;display:block;margin:0 auto 6px}.login h2{text-align:center;font-size:24px;margin-bottom:4px}.login p.sub{text-align:center;color:var(--muted);font-size:13px}.login form button{width:100%;margin-top:10px}.login>button{width:100%;margin-top:8px}
+#home{max-width:1100px;margin:auto;padding:6px 16px 40px}
+.boards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}@media(min-width:640px){.boards{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:960px){.boards{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.bcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:8px;text-align:left;font-weight:400;display:block;width:100%}.bcard .th{aspect-ratio:4/5;border-radius:12px;background:#eee6da center/contain no-repeat;display:grid;place-items:center;color:var(--muted);font-size:12px;overflow:hidden}.bcard b{display:block;margin:8px 4px 0;font-family:Fraunces,Georgia,serif;font-weight:500;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bcard small{display:block;margin:0 4px 4px;color:var(--muted);font-size:12px}
+.bcard.new{display:grid;place-items:center;border:2px dashed #d4c6b4;background:transparent;color:var(--acc);min-height:180px}.bcard.new span{font-size:40px;line-height:1}
+.empty{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;text-align:center;margin-top:14px;color:var(--muted)}
+/* editor */
+#editor{position:fixed;inset:0;display:flex;flex-direction:column;background:#e9e1d5;height:100dvh}
+.ebar{display:flex;align-items:center;gap:6px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top));background:var(--card);border-bottom:1px solid var(--line)}
+.ebar input{border:0;background:transparent;font-family:Fraunces,Georgia,serif;font-size:18px;padding:6px 4px}.ebar button{padding:8px 10px}
+.ebar .st{font-size:11px;color:var(--muted);white-space:nowrap}
+#stage{flex:1;min-height:0;display:grid;place-items:center;overflow:hidden;padding:12px;position:relative}
+#board{background:#fff;box-shadow:0 6px 24px #3a33302e;touch-action:none;user-select:none;-webkit-user-select:none;display:block}
+#ctx{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;background:var(--card);border-top:1px solid var(--line);scrollbar-width:none}#ctx::-webkit-scrollbar{display:none}#ctx button{white-space:nowrap;padding:8px 11px;font-size:13px;flex-shrink:0}#ctx .sw{width:22px;height:22px;border-radius:50%;display:inline-block;vertical-align:middle;border:1px solid #0002;margin-right:4px}
+#tools{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:8px 8px;padding-bottom:max(8px,env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
+#tools button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;padding:6px 2px;background:transparent;font-weight:600}#tools svg{width:26px;height:26px}#tools button.on{background:var(--acc2);color:var(--acc)}
+@media(min-width:900px){#tools{max-width:640px;margin:0 auto;border:1px solid var(--line);border-radius:18px 18px 0 0;width:100%}}
+/* sheet */
+#sheet{position:fixed;left:0;right:0;bottom:0;max-height:62dvh;background:var(--card);border-radius:22px 22px 0 0;box-shadow:0 -10px 40px #3a333033;display:flex;flex-direction:column;transform:translateY(105%);transition:transform .22s ease;z-index:5;padding-bottom:env(safe-area-inset-bottom)}#sheet.open{transform:none}
+@media(min-width:900px){#sheet{left:auto;right:16px;bottom:16px;top:76px;width:380px;max-height:none;border-radius:22px}}
+#sheet .sh{display:flex;align-items:center;gap:8px;padding:12px 14px 6px}#sheet .sh h3{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:19px;flex:1}
+#sheetbody{overflow:auto;padding:4px 14px 16px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}.chips button{white-space:nowrap;padding:7px 12px;font-size:13px;border-radius:999px;flex-shrink:0}.chips button.on{background:var(--acc);color:#fff}
+.agrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}@media(min-width:500px){.agrid{grid-template-columns:repeat(5,minmax(0,1fr))}}@media(min-width:900px){.agrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.agrid button{background:#fff;border:1px solid var(--line);padding:6px 4px 4px;display:flex;flex-direction:column;align-items:center;font-size:10.5px;font-weight:500;color:var(--muted);line-height:1.15;min-height:84px}.agrid button svg{width:52px;height:52px}
+.pal h4{margin:12px 0 6px;font-size:12px;color:var(--muted);font-weight:600}.pal .dots{display:flex;flex-wrap:wrap;gap:8px}.pal .dots button{width:36px;height:36px;border-radius:50%;padding:0;border:2px solid #fff;box-shadow:0 0 0 1px #0002}.pal .dots button.on{box-shadow:0 0 0 3px var(--acc)}
+.list button{display:flex;width:100%;text-align:left;align-items:center;gap:12px;margin-bottom:8px;background:#fff;border:1px solid var(--line);font-weight:500}.list button svg{width:48px;height:48px;flex-shrink:0}.list small{display:block;color:var(--muted);font-weight:400;font-size:12px}
+.tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tgrid button{background:#fff;border:1px solid var(--line);padding:8px;text-align:left;font-weight:500}.tgrid button.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.tgrid .pv{aspect-ratio:4/5;border-radius:10px;background:#f4eee4;margin-bottom:6px;overflow:hidden;display:grid;place-items:center}.tgrid .pv svg{width:100%;height:100%}.tgrid small{display:block;color:var(--muted);font-weight:400;font-size:11.5px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{padding:8px 11px;font-size:13px}.seg button.on{background:var(--acc);color:#fff}
+dialog{width:min(94vw,520px);max-height:90dvh;overflow:auto;border:0;border-radius:22px;background:var(--card);color:var(--ink);padding:18px}dialog::backdrop{background:#2a2320a0}dialog h2{font-size:21px}
+.dfoot{display:flex;justify-content:space-between;gap:8px;margin-top:16px}
+.toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 14px;border-radius:999px;font-size:13px;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}.toast.on{opacity:1}
+.fontb{font-size:20px!important;padding:8px 12px!important}
+[hidden]{display:none!important}
+</style></head><body>
+<div id="toast" class="toast" role="status"></div>
+<section id="login" class="login"><img src="icon.svg" alt=""><h2>Mural</h2><p class="sub">Murais dos sonhos, moodboards e looks com ilustrações.</p><form id="loginform"><label>E-mail</label><input id="email" type="email" required autocomplete="username"><label>Senha</label><input id="password" type="password" required autocomplete="current-password" minlength="6"><button class="primary">Entrar</button><button type="button" id="signup">Criar conta</button></form><button id="google">Entrar com Google</button><p id="loginmsg" class="error"></p></section>
+
+<div id="homewrap" hidden><header class="top"><img src="icon.svg" alt=""><div class="grow"><h1>Mural</h1><small>Seus murais dos sonhos e de inspiração.</small></div><button id="logout" class="ghost">Sair</button></header>
+<section id="home"><div id="boards" class="boards"></div></section></div>
+
+<section id="editor" hidden>
+ <div class="ebar"><button id="back" aria-label="Voltar aos murais">‹ Murais</button><input id="title" class="grow" aria-label="Nome do mural" maxlength="80"><span id="st" class="st"></span><button id="undo" aria-label="Desfazer" title="Desfazer">↶</button><button id="redo" aria-label="Refazer" title="Refazer">↷</button><button id="more" aria-label="Mais opções">⋯</button></div>
+ <div id="stage"><svg id="board" xmlns="http://www.w3.org/2000/svg"></svg></div>
+ <div id="ctx" hidden></div>
+ <nav id="tools" aria-label="Adicionar ao mural"></nav>
+</section>
+
+<div id="sheet" aria-live="polite"><div class="sh"><h3 id="sheettitle"></h3><button id="sheetclose" class="ghost" aria-label="Fechar">✕</button></div><div id="sheetbody"></div></div>
+<input type="file" id="file" accept="image/*" multiple hidden>
+
+<dialog id="dlg"><form id="dform" method="dialog"><div id="dbody"></div><p id="derr" class="error"></p><div class="dfoot" id="dfoot"></div></form></dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="art.js"></script>
+<script src="app.js"></script>
+</body></html>
