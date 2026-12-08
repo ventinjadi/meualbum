@@ -1,13 +1,11 @@
-# Mural
-Murais dos sonhos, moodboards, looks e painéis de inspiração em PWA, no estilo do Polyvore: uma tela livre onde você arrasta, gira, aumenta e empilha ilustrações flat (com cor ajustável), textos, post-its, amostras de cor, formas e fotos.
+# Álbum das Conquistas
+Álbum de figurinhas estilo Panini para as conquistas do ano, em PWA. Cada meta vira um espaço numerado e vazio na página da sua área (Eu, Corpo & Saúde, Estudo, Dinheiro…). Quando você conquista, cola a figurinha (uma imagem feita na IA ou uma foto), com data, um comentário e a opção de figurinha brilhante. As páginas e o álbum vão se completando.
 
-- Modelos prontos: Mural dos sonhos (8 áreas da vida), Colagem dos sonhos (corpo, estudo e dinheiro), Moodboard, Look, Painel de inspiração e Papel de parede.
-- Listas com caixinhas de ✓, papel rasgado e faixas de título.
-- Minhas figurinhas: suba imagens (ex.: ilustrações pintadas geradas por IA); o app tira o fundo liso e separa cada objeto no próprio aparelho, e elas ficam guardadas na tabela `mural_stickers` (RLS por usuário) para usar em qualquer mural.
-- Formatos: retrato 4:5, celular 9:16, quadrado, paisagem 16:9 e A4.
-- Exporta em PNG em alta resolução (no celular, abre o compartilhar para salvar na galeria).
-- Fotos são reduzidas no aparelho antes de salvar.
+- Estante com um álbum por ano, capa com progresso.
+- Sumário com últimas conquistas e o andamento de cada página.
+- Modo de edição: criar e excluir páginas, renomear, mudar cores, adicionar, mover e excluir espaços.
+- Imagens reduzidas no aparelho; a miniatura da figurinha respeita o enquadramento escolhido.
 
-Dados: Supabase Auth e tabela `mural_boards` (um mural por linha, com RLS por usuário). Nenhum mural ou foto é publicado no repositório.
+Dados: Supabase Auth com RLS por usuário nas tabelas `mural_albuns` (páginas e metas) e `mural_figurinhas` (uma linha por figurinha). Nenhuma imagem ou meta é publicada no repositório.
 
 Publicação: Settings > Pages > Deploy from a branch > main / (root). Para entrar com Google, autorize https://ventinjadi.github.io/Mural/ e https://ventinjadi.github.io/Mural/index.html em Supabase Auth > URL Configuration > Redirect URLs.
