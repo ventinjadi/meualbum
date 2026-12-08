@@ -8,4 +8,4 @@
 
 Dados: Supabase Auth com RLS por usuário nas tabelas `mural_albuns` (páginas e metas) e `mural_figurinhas` (uma linha por figurinha). Nenhuma imagem ou meta é publicada no repositório.
 
-Publicação: Settings > Pages > Deploy from a branch > main / (root). Para entrar com Google, autorize https://ventinjadi.github.io/Mural/ e https://ventinjadi.github.io/Mural/index.html em Supabase Auth > URL Configuration > Redirect URLs.
+Publicação: Settings > Pages > Deploy from a branch > main / (root). Para entrar com Google, autorize https://ventinjadi.github.io/meualbum/ e https://ventinjadi.github.io/meualbum/index.html em Supabase Auth > URL Configuration > Redirect URLs.
