@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Álbum das Conquistas",
-  "short_name": "Álbum",
+  "name": "Meu Álbum",
+  "short_name": "Meu Álbum",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

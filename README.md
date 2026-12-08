@@ -1,4 +1,4 @@
-# Álbum das Conquistas
+# Meu Álbum
 Álbum de figurinhas estilo Panini para as conquistas do ano, em PWA. Cada meta vira um espaço numerado e vazio na página da sua área (Eu, Corpo & Saúde, Estudo, Dinheiro…). Quando você conquista, cola a figurinha (uma imagem feita na IA ou uma foto), com data, um comentário e a opção de figurinha brilhante. As páginas e o álbum vão se completando.
 
 - Estante com um álbum por ano, capa com progresso.
