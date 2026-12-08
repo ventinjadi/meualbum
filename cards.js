@@ -4,6 +4,7 @@ const CARD_ATK=['Sono Profundo','Cobertor Quentinho','Sonho Bom','Lua Cheia','De
 const FIT_ATK=['Primeiro Passo','Ritmo Firme','Fôlego Novo','Passada Leve','Força Total','Energia Pura','Corpo em Movimento','Resistência de Aço','Supera Limites','Imparável','Aurora Furta-cor','Lenda do Movimento'];
 const THEME_ATK=[[/água|hidrat/i,['Primeiro Gole','Copo Cheio','Fonte Fresca','Correnteza','Maré Alta','Cascata','Rio Sereno','Oceano Calmo','Chuva de Verão','Onda Gigante','Aurora Furta-cor','Lenda das Águas']],
 [/dieta|déficit|calór/i,['Prato Colorido','Escolha Certa','Foco no Plano','Equilíbrio','Disciplina Doce','Força de Vontade','Constância','Corpo Nutrido','Hábito de Ouro','Meta Batida','Aurora Furta-cor','Lenda do Equilíbrio']],
+[/energia|estresse|disciplina|foco/i,['Despertar','Mente Atenta','Passo Firme','Rotina Viva','Calma Ativa','Pulso Estável','Foco Total','Vontade de Ferro','Mente Afiada','Equilíbrio Pleno','Aurora Furta-cor','Lenda da Constância']],
 [/alegria|medo|surpresa|tristeza|amor|raiva|emoç/i,['Sentir é Viver','Coração Aberto','Escuta Interna','Respiro Fundo','Acolhimento','Autoconhecimento','Mente Clara','Maré Interior','Coração Valente','Alma Inteira','Aurora Furta-cor','Lenda do Coração']]];
 const EMOJI_FONT='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
 const CARD_PV={7:100,15:110,30:120,45:130,60:140,90:160,120:180,150:200,180:220,240:250,300:280,365:365};
