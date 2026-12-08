@@ -9,11 +9,11 @@ const fmtDate=s=>new Date(s+'T12:00:00').toLocaleDateString('pt-BR',{day:'numeri
 const toast=(s,ms=2600)=>{const t=$('toast');t.textContent=s;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),ms)};
 const WIDE=()=>innerWidth>=1000;
 const PCOL=['#8b1e3f','#c0485a','#6d5a8c','#3f6b52','#b8743a','#2f4f7a','#a3576e','#5b4636','#4f6d8a'],CCOL=['#6b1a28','#1f2a4d','#2f3b33','#4b2c6b','#5b3a29','#a3576e'];
-const MS_DEF=[7,15,30,45,60,90,120,150,180,240,300,365],UNITS=['dias','noites','vezes','semanas','meses','passos','km','kg','horas','treinos'];
+const MS_DEF=[7,15,30,45,60,90,120,150,180,240,300,365],UNITS=['dias','noites','vezes','semanas','meses','passos','km','kg','horas','treinos','menstruações'];
 const nf=n=>n.toLocaleString('pt-BR',{maximumFractionDigits:2});
 const fmtLong=n=>n>=1e6?`${nf(n/1e6)} ${n/1e6>=2?'milhões':'milhão'} de`:n>=1e4&&n%1000===0?`${nf(n/1000)} mil`:nf(n);
 const fmtShort=n=>n>=1e6?`${nf(n/1e6)} mi`:n>=1e4&&n%1000===0?`${nf(n/1000)} mil`:nf(n);
-const msName=(m,u)=>`${fmtLong(m)} ${u}`;
+const sing=u=>u.replace(/ões$/,'ão').replace(/ns$/,'m').replace(/s$/,''),msName=(m,u)=>`${fmtLong(m)} ${m===1?sing(u):u}`;
 const FIGCOLS='id,slot_id,thumb,px,py,conquered_on,note,shiny,won,created_at';
 
 let user=null,albums=[],cur=null,figs=new Map(),prev=new Map(),view=0,editing=false,busy=false,justStuck=null;
@@ -98,7 +98,7 @@ function starsSVG(seed){let h=0;for(const c of seed)h=(h*31+c.charCodeAt(0))|0;c
 function defArt(s){const p=pageOf(s.id),g=groupOf(s),k=iconKind(s);return `<div class="dart" style="--a:${p.color};--b:${darker(p.color)}"><svg class="st" viewBox="0 0 100 100" preserveAspectRatio="none">${starsSVG(s.id)}</svg><svg class="ic" viewBox="0 0 100 100">${ICONS[k]}</svg>${s.ms?`<b>${fmtShort(s.ms)}</b><span>${esc(g.unit)}</span>`:`<em>${esc(s.name)}</em>`}</div>`}
 async function defThumb(s){await document.fonts.load('400 120px "DM Serif Display"').catch(()=>{});await document.fonts.load('700 28px "DM Sans"').catch(()=>{});const p=pageOf(s.id),g=groupOf(s),W=360,H=480,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d'),gr=x.createLinearGradient(0,0,W*.6,H);gr.addColorStop(0,p.color);gr.addColorStop(1,darker(p.color));x.fillStyle=gr;x.fillRect(0,0,W,H);
  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" width="${W}" height="${H}">${starsSVG(s.id)}</svg><svg x="${W*.3}" y="${s.ms?H*.1:H*.16}" width="${W*.4}" height="${W*.4}" viewBox="0 0 100 100">${ICONS[iconKind(s)]}</svg></svg>`;const im=await loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg));x.drawImage(im,0,0);
- x.fillStyle='#fff';x.textAlign='center';if(s.ms){x.font='400 150px "DM Serif Display", Georgia, serif';x.fillText(fmtShort(s.ms),W/2,H*.7);x.font='700 26px "DM Sans", sans-serif';x.fillText(g.unit.toUpperCase().split('').join(String.fromCharCode(8202)),W/2,H*.8)}
+ x.fillStyle='#fff';x.textAlign='center';if(s.ms){x.font='400 150px "DM Serif Display", Georgia, serif';x.fillText(fmtShort(s.ms),W/2,H*.7);x.font='700 26px "DM Sans", sans-serif';x.fillText((s.ms===1?sing(g.unit):g.unit).toUpperCase().split('').join(String.fromCharCode(8202)),W/2,H*.8)}
  else{x.font='400 40px "DM Serif Display", Georgia, serif';const words=s.name.split(/\s+/),lines=[];let l='';for(const w of words){const t=l?l+' '+w:w;if(x.measureText(t).width>W*.8&&l){lines.push(l);l=w}else l=t}lines.push(l);lines.slice(0,4).forEach((t,i)=>x.fillText(t,W/2,H*.66+i*46-(Math.min(lines.length,4)-1)*20))}
  return cv.toDataURL('image/jpeg',.85)}
 function rot(id){let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))|0;return((h%5)-2)*.7}
@@ -227,7 +227,7 @@ async function stickCard(s){const f=figs.get(s.id),n=numOf(s.id),ci=cardInfo(s);
  if(v!=='ok')return;toast('Colando…',8000);
  try{const [thumb,src]=await Promise.all([cardURL(s,360),cardURL(s,600)]),fields={thumb,src,px:50,py:50,conquered_on:$('sd').value,note:$('sno').value.slice(0,500),shiny:ci.mode!=='normal',won:true};
   const q=f?sb.from('mural_figurinhas').update(fields).eq('id',f.id):sb.from('mural_figurinhas').insert({user_id:user.id,album_id:cur.id,slot_id:s.id,...fields});const {data,error}=await q.select(FIGCOLS).single();if(error)throw error;
-  if(!f&&prev.get(s.id)){await delRows([prev.get(s.id).id])}prev.delete(s.id);figs.set(s.id,data);justStuck=f?null:s.id;render();if(!f){const p=pageOf(s.id),done=filled(p)===p.slots.length;if(!ci.neg)confetti(ci.mode==='gold'?140:ci.mode==='holo'||done?90:40);toast(ci.neg?(ci.mode==='gold'?'Carta prateada registrada.':ci.mode==='holo'?'Carta furta-cor prateada registrada.':`Carta nº ${n} registrada.`):ci.mode==='gold'?'Carta LENDÁRIA dourada! 🏆':ci.mode==='holo'?'Carta furta-cor! ✨':`Carta nº ${n} colada! ✦`,3200)}else toast('Carta atualizada ✓')}
+  if(!f&&prev.get(s.id)){await delRows([prev.get(s.id).id])}prev.delete(s.id);figs.set(s.id,data);justStuck=f?null:s.id;render();if(!f){const p=pageOf(s.id),done=filled(p)===p.slots.length;if(!ci.neg)confetti(ci.mode==='special'?260:ci.mode==='gold'?140:ci.mode==='holo'||done?90:40);toast(ci.mode==='special'?'Carta ESPECIAL! 💛✨':ci.neg?(ci.mode==='gold'?'Carta prateada registrada.':ci.mode==='holo'?'Carta furta-cor prateada registrada.':`Carta nº ${n} registrada.`):ci.mode==='gold'?'Carta LENDÁRIA dourada! 🏆':ci.mode==='holo'?'Carta furta-cor! ✨':`Carta nº ${n} colada! ✦`,3200)}else toast('Carta atualizada ✓')}
  catch(e){toast('Não consegui salvar: '+(e.message||e),5000)}}
 async function viewFig(s){const f=figs.get(s.id),n=numOf(s.id),p=pageOf(s.id),g=groupOf(s);
  const v=await ask(`<div class="big${f.shiny?' shiny':''}" style="--pc:${p.color}"><div class="card"><img id="bigimg" src="${f.thumb}" alt="">${msBadge(s)}<div class="lb"><span class="n">${n}</span><span class="t">${esc(g?g.name:s.name)}</span></div></div>${f.shiny?'<span class="star">✦</span>':''}</div><p class="muted" style="text-align:center">${esc(p.name)}${g?` · ${esc(msName(s.ms,g.unit))}`:''} · conquistada em ${fmtDate(f.conquered_on)}</p>${f.note?`<p style="text-align:center;font:500 22px/1.2 Caveat,cursive;margin-top:8px">“${esc(f.note)}”</p>`:''}`,
