@@ -9,7 +9,7 @@ const fmtDate=s=>new Date(s+'T12:00:00').toLocaleDateString('pt-BR',{day:'numeri
 const toast=(s,ms=2600)=>{const t=$('toast');t.textContent=s;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),ms)};
 const WIDE=()=>innerWidth>=1000;
 const PCOL=['#8b1e3f','#c0485a','#6d5a8c','#3f6b52','#b8743a','#2f4f7a','#a3576e','#5b4636','#4f6d8a'],CCOL=['#6b1a28','#1f2a4d','#2f3b33','#4b2c6b','#5b3a29','#a3576e'];
-const MS_DEF=[7,15,30,45,60,90,120,150,180,240,300,365],UNITS=['dias','noites','vezes','semanas','meses','passos','km','horas','treinos'];
+const MS_DEF=[7,15,30,45,60,90,120,150,180,240,300,365],UNITS=['dias','noites','vezes','semanas','meses','passos','km','kg','horas','treinos'];
 const nf=n=>n.toLocaleString('pt-BR',{maximumFractionDigits:2});
 const fmtLong=n=>n>=1e6?`${nf(n/1e6)} ${n/1e6>=2?'milhões':'milhão'} de`:n>=1e4&&n%1000===0?`${nf(n/1000)} mil`:nf(n);
 const fmtShort=n=>n>=1e6?`${nf(n/1e6)} mi`:n>=1e4&&n%1000===0?`${nf(n/1000)} mil`:nf(n);
