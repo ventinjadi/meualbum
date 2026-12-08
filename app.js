@@ -158,7 +158,7 @@ const TEMPLATES=[
  ['fundo','Papel de parede','Para a tela do celular','9:16']];
 function buildTemplate(key,ratio){const [W,H]=RATIOS[ratio];const d={version:1,w:W,h:H,bg:{c:'#fffaf2',p:'liso'},items:[]},I=d.items,y=new Date().getMonth()>=9?new Date().getFullYear()+1:new Date().getFullYear();
  if(key==='sonhos'){d.bg={c:'#f6efe6',p:'pontos'};I.push(mkText(String(y),'serif',150,'#8b2f3c',W/2,118),mkText('meu mural dos sonhos','script',64,ink,W/2,232));
-  const A=[['Carreira','notebook'],['Dinheiro','cofrinho'],['Saúde','corrida'],['Amor','aliancas'],['Casa','casa'],['Viagens','aviao'],['Estudos','capelo'],['Eu','vela']],C=['#f6d9d6','#e6ecd8','#f3e6c4','#dde6ef','#efdcea','#e8e0d4','#d9ebe4','#f4dfcf'];
+  const A=[['Carreira','notebook'],['Dinheiro','cofrinho'],['Saúde','corrida'],['Amor','aliancas'],['Casa','casa'],['Viagens','aviao'],['Estudos','capelo'],['Eu','eu']],C=['#f6d9d6','#e6ecd8','#f3e6c4','#dde6ef','#efdcea','#e8e0d4','#d9ebe4','#f4dfcf'];
   const bw=(W-150)/2,bh=(H-300-60-90)/4;A.forEach(([t,k],n)=>{const x=60+(n%2)*(bw+30),yy=300+Math.floor(n/2)*(bh+30),r=(n%3-1)*.8;I.push(mkShape('rect',C[n],x,yy,bw,bh,r),mkTextL(t,'hand',60,ink,x+28,yy+18),mkArt(k,x+bw-bh*.5-10,yy+bh*.52,bh*.78,(n%2?6:-6)))})}
  else if(key==='mood'){d.bg={c:'#efe7dc',p:'textura'};I.push(mkTextL('moodboard','serif',92,ink,64,44),mkTextL('o que eu quero sentir','hand',48,'#8b2f3c',70,160));
   I.push(mkPh('borda',60,250,560,.8,-2),mkPh('polaroid',650,230,360,.9,4),mkPh('fita',640,700,380,1.1,-3),mkPh('borda',90,960,300,1,3));
