@@ -2,6 +2,9 @@
 // Cartas colecionáveis: séries com style 'carta' viram cartas desenhadas no aparelho (canvas).
 const CARD_ATK=['Sono Profundo','Cobertor Quentinho','Sonho Bom','Lua Cheia','Descanso Pleno','Ritmo Perfeito','Noite Estrelada','Sono dos Justos','Corpo Renovado','Mente Serena','Aurora Furta-cor','Lenda do Descanso'];
 const FIT_ATK=['Primeiro Passo','Ritmo Firme','Fôlego Novo','Passada Leve','Força Total','Energia Pura','Corpo em Movimento','Resistência de Aço','Supera Limites','Imparável','Aurora Furta-cor','Lenda do Movimento'];
+const THEME_ATK=[[/água|hidrat/i,['Primeiro Gole','Copo Cheio','Fonte Fresca','Correnteza','Maré Alta','Cascata','Rio Sereno','Oceano Calmo','Chuva de Verão','Onda Gigante','Aurora Furta-cor','Lenda das Águas']],
+[/dieta|déficit|calór/i,['Prato Colorido','Escolha Certa','Foco no Plano','Equilíbrio','Disciplina Doce','Força de Vontade','Constância','Corpo Nutrido','Hábito de Ouro','Meta Batida','Aurora Furta-cor','Lenda do Equilíbrio']],
+[/alegria|medo|surpresa|tristeza|amor|raiva|emoç/i,['Sentir é Viver','Coração Aberto','Escuta Interna','Respiro Fundo','Acolhimento','Autoconhecimento','Mente Clara','Maré Interior','Coração Valente','Alma Inteira','Aurora Furta-cor','Lenda do Coração']]];
 const EMOJI_FONT='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
 const CARD_PV={7:100,15:110,30:120,45:130,60:140,90:160,120:180,150:200,180:220,240:250,300:280,365:365};
 const CARD_DESC='Concede {n} {u} de sono de ótima qualidade.';
@@ -9,7 +12,7 @@ const CARD_MULTI=['#c8333b','#e0645a','#d9772e','#3f8a5b','#2a8a8a','#2f5f9f','#
 const cardCache=new Map(),artCache=new Map();
 const isCarta=s=>groupOf(s)?.style==='carta';
 function cardInfo(s){const g=groupOf(s),p=pageOf(s.id),list=p.slots.filter(x=>x.grp===g.id).sort((a,b)=>a.ms-b.ms),i=list.indexOf(s),last=i===list.length-1&&list.length>1,prevLast=i===list.length-2&&list.length>2;
- const mode=last?'gold':prevLast?'holo':'normal',tier=i/(Math.max(1,list.length-1)),sono=/noite|sono|dorm/i.test(g.unit+' '+g.name),L=sono?CARD_ATK:FIT_ATK;
+ const mode=last?'gold':prevLast?'holo':'normal',tier=i/(Math.max(1,list.length-1)),sono=/noite|sono|dorm/i.test(g.unit+' '+g.name),L=sono?CARD_ATK:(THEME_ATK.find(t=>t[0].test(g.name+' '+(g.desc||'')))?.[1]||FIT_ATK);
  const atk=last?L[L.length-1]:prevLast?L[L.length-2]:L[Math.min(i,L.length-3)],U=['km','kg'].includes(g.unit)?g.unit:g.unit.charAt(0).toUpperCase()+g.unit.slice(1);
  return{g,sono,emoji:g.emoji||'',ms:s.ms,unit:g.unit,title:`${fmtLong(s.ms)} ${U}`,pv:sono&&CARD_PV[s.ms]||100+Math.round(tier*26)*10,atk,dmg:sono?Math.round(s.ms*10):40+(i+1)*30,
   desc:(g.desc||CARD_DESC).replaceAll('{N}',nf(s.ms)).replaceAll('{n}',fmtLong(s.ms)).replaceAll('{u}',g.unit),stage:last?'LENDÁRIA':tier>=.6?'ESTÁGIO 2':tier>=.3?'ESTÁGIO 1':'BÁSICO',rar:last?'★★':prevLast?'★':tier>=.6?'★':tier>=.3?'◆':'●',mode,color:g.multi?CARD_MULTI[i%CARD_MULTI.length]:(g.cc||'#c8333b'),num:numOf(s.id),energy:Math.min(4,1+Math.floor(tier*3.2))}}
