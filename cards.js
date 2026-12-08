@@ -4,6 +4,7 @@ const CARD_ATK=['Sono Profundo','Cobertor Quentinho','Sonho Bom','Lua Cheia','De
 const FIT_ATK=['Primeiro Passo','Ritmo Firme','Fôlego Novo','Passada Leve','Força Total','Energia Pura','Corpo em Movimento','Resistência de Aço','Supera Limites','Imparável','Aurora Furta-cor','Lenda do Movimento'];
 const THEME_ATK=[[/água|hidrat/i,['Primeiro Gole','Copo Cheio','Fonte Fresca','Correnteza','Maré Alta','Cascata','Rio Sereno','Oceano Calmo','Chuva de Verão','Onda Gigante','Aurora Furta-cor','Lenda das Águas']],
 [/dieta|déficit|calór/i,['Prato Colorido','Escolha Certa','Foco no Plano','Equilíbrio','Disciplina Doce','Força de Vontade','Constância','Corpo Nutrido','Hábito de Ouro','Meta Batida','Aurora Furta-cor','Lenda do Equilíbrio']],
+[/ansiedade|briga|conflito/i,['Nuvem Cinza','Nó na Garganta','Coração Acelerado','Respira Fundo','Pé no Chão','Passa Logo','Calmaria','Volta ao Centro','Recomeço','Céu Abrindo','Aurora Prateada','Lenda da Tempestade']],
 [/energia|estresse|disciplina|foco/i,['Despertar','Mente Atenta','Passo Firme','Rotina Viva','Calma Ativa','Pulso Estável','Foco Total','Vontade de Ferro','Mente Afiada','Equilíbrio Pleno','Aurora Furta-cor','Lenda da Constância']],
 [/alegria|medo|surpresa|tristeza|amor|raiva|emoç/i,['Sentir é Viver','Coração Aberto','Escuta Interna','Respiro Fundo','Acolhimento','Autoconhecimento','Mente Clara','Maré Interior','Coração Valente','Alma Inteira','Aurora Furta-cor','Lenda do Coração']]];
 const EMOJI_FONT='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
@@ -15,7 +16,7 @@ const isCarta=s=>groupOf(s)?.style==='carta';
 function cardInfo(s){const g=groupOf(s),p=pageOf(s.id),list=p.slots.filter(x=>x.grp===g.id).sort((a,b)=>a.ms-b.ms),i=list.indexOf(s),last=i===list.length-1&&list.length>1,prevLast=i===list.length-2&&list.length>2;
  const mode=last?'gold':prevLast?'holo':'normal',tier=i/(Math.max(1,list.length-1)),sono=/noite|sono|dorm/i.test(g.unit+' '+g.name),L=sono?CARD_ATK:(THEME_ATK.find(t=>t[0].test(g.name+' '+(g.desc||'')))?.[1]||FIT_ATK);
  const atk=last?L[L.length-1]:prevLast?L[L.length-2]:L[Math.min(i,L.length-3)],U=['km','kg'].includes(g.unit)?g.unit:g.unit.charAt(0).toUpperCase()+g.unit.slice(1);
- return{g,sono,emoji:g.emoji||'',ms:s.ms,unit:g.unit,title:`${fmtLong(s.ms)} ${U}`,pv:sono&&CARD_PV[s.ms]||100+Math.round(tier*26)*10,atk,dmg:sono?Math.round(s.ms*10):40+(i+1)*30,
+ return{g,sono,neg:!!g.neg,emoji:g.emoji||'',ms:s.ms,unit:g.unit,title:`${fmtLong(s.ms)} ${U}`,pv:sono&&CARD_PV[s.ms]||100+Math.round(tier*26)*10,atk,dmg:sono?Math.round(s.ms*10):40+(i+1)*30,
   desc:(g.desc||CARD_DESC).replaceAll('{N}',nf(s.ms)).replaceAll('{n}',fmtLong(s.ms)).replaceAll('{u}',g.unit),stage:last?'LENDÁRIA':tier>=.6?'ESTÁGIO 2':tier>=.3?'ESTÁGIO 1':'BÁSICO',rar:last?'★★':prevLast?'★':tier>=.6?'★':tier>=.3?'◆':'●',mode,color:g.multi?CARD_MULTI[i%CARD_MULTI.length]:(g.cc||'#c8333b'),num:numOf(s.id),energy:Math.min(4,1+Math.floor(tier*3.2))}}
 async function cardArt(g){const a=prev.get(g.id);if(!a)return null;const k=a.id+'|'+a.px+'|'+a.py;if(artCache.has(k))return artCache.get(k);const pr=(async()=>{try{const src=await fullSrc(a);return{im:await loadImg(src),px:a.px,py:a.py}}catch{return null}})();artCache.set(k,pr);return pr}
 function rr(x,_,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()}
@@ -59,7 +60,12 @@ async function drawCard(s,W=600){const o=cardInfo(s),H=W*4/3,u=W/600,cv=document
  x.fillStyle=ink;x.font=`italic 700 15px ${F}`;x.fillText('Fraqueza',48,SY+18);x.font=`400 15px ${F}`;x.fillText('telas ×2',123,SY+18);x.font=`italic 700 15px ${F}`;x.fillText('Resistência',200,SY+18);x.font=`400 15px ${F}`;x.fillText('café −20',291,SY+18);
  x.font=`italic 700 15px ${F}`;x.fillText('Recuo',388,SY+18);for(let i=0;i<2;i++){const cx=460+i*28;x.beginPath();x.arc(cx,SY+17,11,0,Math.PI*2);x.fillStyle='#f2d27a';x.fill();star4(x,cx,SY+17,7,'#1d1a1a')}
  x.font=`600 13px ${F}`;x.fillStyle=gold?'#5a4416':'#ffffffd0';x.fillText(`nº ${o.num} · ${cur?.title||''} ${cur?.year||''}`,40,766);x.textAlign='right';x.fillText(o.rar,560,766);x.textAlign='left';
+
+ if(o.neg&&(gold||holo)){x.save();rr(x,0,0,0,600,800,30);x.clip();
+  if(gold){x.globalCompositeOperation='color';x.fillStyle='#8a8f99';x.fillRect(0,0,600,800);x.globalCompositeOperation='soft-light';x.globalAlpha=.55;const sg=x.createLinearGradient(0,0,600,800);sg.addColorStop(0,'#eef1f5');sg.addColorStop(.35,'#5f6874');sg.addColorStop(.6,'#f0f3f7');sg.addColorStop(1,'#56606c');x.fillStyle=sg;x.fillRect(0,0,600,800);x.globalAlpha=1;x.globalCompositeOperation='multiply';x.fillStyle='#d6dae0';x.fillRect(0,0,600,800)}
+  else{x.globalCompositeOperation='saturation';x.globalAlpha=.62;x.fillStyle='#808080';x.fillRect(0,0,600,800);x.globalAlpha=.45;x.globalCompositeOperation='soft-light';const sg=x.createLinearGradient(0,0,600,800);sg.addColorStop(0,'#ffffff');sg.addColorStop(.5,'#aab4c2');sg.addColorStop(1,'#ffffff');x.fillStyle=sg;x.fillRect(0,0,600,800)}
+  x.restore()}
  return cv}
-async function cardURL(s,W=360){const o=cardInfo(s),a=prev.get(o.g.id),k=[s.id,W,o.color,o.title,o.desc,o.mode,o.num,a?.id,a?.px,a?.py,o.g.name].join('|');if(cardCache.has(k))return cardCache.get(k);
+async function cardURL(s,W=360){const o=cardInfo(s),a=prev.get(o.g.id),k=[s.id,W,o.color,o.title,o.desc,o.mode,o.neg,o.num,a?.id,a?.px,a?.py,o.g.name].join('|');if(cardCache.has(k))return cardCache.get(k);
  const pr=drawCard(s,W).then(cv=>cv.toDataURL('image/jpeg',W>400?.9:.86));cardCache.set(k,pr);pr.catch(()=>cardCache.delete(k));return pr}
 async function fillCards(root=document){for(const im of root.querySelectorAll('img[data-card]')){const s=slotById(im.dataset.card);if(!s||!isCarta(s))continue;try{const u=await cardURL(s);if(im.isConnected)im.src=u}catch{}}}
