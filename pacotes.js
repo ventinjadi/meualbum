@@ -52,7 +52,7 @@ function runPack(pk,info,urls){const ov=document.createElement('div');ov.classNa
  ov.innerHTML=`<div class="pkglow"></div><div class="pkstage">
   <div class="pack" style="--pc:${col}"><div class="ptop"><i></i></div><div class="pbody"><span class="psh"></span><small>Álbum de figurinhas</small><b>${esc(cur.title)}</b><span class="pyr">${cur.year}</span><span class="pqt">${n} ${n===1?'figurinha':'figurinhas'}</span><span class="pstar">✦</span></div></div>
   <div class="pcards"></div></div>
-  <p class="pkhint">Toque no pacote para abrir</p><button type="button" class="pkskip">Pular</button>`;
+  <p class="pkhint">Toque no pacote para abrir</p><button type="button" class="pkclose" aria-label="Fechar">×</button><button type="button" class="pkskip">Pular</button>`;
  document.body.appendChild(ov);document.body.style.overflow='hidden';requestAnimationFrame(()=>ov.classList.add('on'));
  const pack=ov.querySelector('.pack'),hint=ov.querySelector('.pkhint'),box=ov.querySelector('.pcards');let stage=0,idx=0,busyA=false;
  box.innerHTML=info.map((x,i)=>`<div class="pc ${x.ci.mode}${x.ci.neg?' neg':''}${x.dup?' dup':''}" style="--i:${i};z-index:${n-i}" data-i="${i}"><img src="${urls[i]}" alt="${esc(x.ci.g.name)}"><span class="pcs"></span>${x.dup?'<span class="pctag dupt">Repetida</span>':'<span class="pctag novat">Nova!</span>'}</div>`).join('');
@@ -68,11 +68,12 @@ function runPack(pk,info,urls){const ov=document.createElement('div');ov.classNa
  const summary=()=>{hint.textContent='';ov.querySelector('.pkskip')?.remove();cards.forEach(c=>c.classList.remove('fly','front'));box.classList.add('grid');
   const foot=document.createElement('div');foot.className='pkfoot';
   foot.innerHTML=`<p>${pk.test?'🧪 Teste · ':''}${nn?`${nn} ${nn===1?'nova':'novas'}`:''}${nn&&nd?' · ':''}${nd?`${nd} ${nd===1?'repetida':'repetidas'}`:''}</p><button type="button" class="primary">Levar para a mesa 🃏</button>`;
-  ov.appendChild(foot);foot.querySelector('button').onclick=async e=>{e.target.disabled=true;e.target.textContent='Guardando…';
-   const ok=await modify(d=>{d.packs=(d.packs||[]).filter(x=>x.id!==pk.id);d.mesa=[...(d.mesa||[]),...info.map(x=>({id:uid(),slot:x.s.id,date:pk.date||today(),...(pk.test?{test:true}:{})}))]});
-   if(!ok){e.target.disabled=false;e.target.textContent='Tentar de novo';return}
+  ov.appendChild(foot);foot.querySelector('button').onclick=async e=>{e.target.disabled=true;e.target.textContent='Guardando…';if(!await toMesa()){e.target.disabled=false;e.target.textContent='Tentar de novo';return}
    close();chips();const left=packsOf(cur.data).length;if(left)setTimeout(()=>packBanner(left,openNextPack),600);else setTimeout(openMesa,400)}};
- ov.addEventListener('click',e=>{if(e.target.closest('.pkfoot'))return;if(e.target.closest('.pkskip')){if(stage<2){tear();setTimeout(()=>{stage=3;summary()},1400)}else{stage=3;summary()}return}stage===0?tear():next()});
+ let saved=false;const toMesa=async()=>{if(saved)return true;const ok=await modify(d=>{d.packs=(d.packs||[]).filter(x=>x.id!==pk.id);d.mesa=[...(d.mesa||[]),...info.map(x=>({id:uid(),slot:x.s.id,date:pk.date||today(),...(pk.test?{test:true}:{})}))]});if(ok)saved=true;return ok};
+ // fechar: antes de abrir o pacote ele continua fechado; depois de aberto, as cartas vão para a mesa
+ ov.querySelector('.pkclose').onclick=async e=>{e.stopPropagation();if(stage===0){close();return}e.target.disabled=true;if(await toMesa()){close();chips();toast('As cartas foram para a mesa 🃏',2800);const left=packsOf(cur.data).length;if(left)setTimeout(()=>packBanner(left,openNextPack),900)}else e.target.disabled=false};
+ ov.addEventListener('click',e=>{if(e.target.closest('.pkfoot,.pkclose'))return;if(e.target.closest('.pkskip')){if(stage<2){tear();setTimeout(()=>{stage=3;summary()},1400)}else{stage=3;summary()}return}stage===0?tear():next()});
  let sx=null;pack.addEventListener('pointerdown',e=>sx=e.clientX);pack.addEventListener('pointermove',e=>{if(sx!==null&&Math.abs(e.clientX-sx)>40){sx=null;tear()}});pack.addEventListener('pointerup',()=>sx=null)}
 
 // ---------- Mesa
