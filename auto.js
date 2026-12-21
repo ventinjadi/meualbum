@@ -18,7 +18,7 @@ async function loadSources(){const [pausa,gota,emo,wb,ciclo,pixel,seq,cult,ritmo
 function metrics(S,START,END){const ok=d=>d&&d>=START&&d<=END,V={};
  // sono (Pausa): duração da noite principal por data de acordar
  const night=tally();for(const r of S.pausa){const p=r.payload||{};if(p.type&&p.type!=='sleep')continue;if(p.nap||p.deleted||!p.start||!p.end)continue;const d=ymd(p.end);if(!ok(d))continue;const m=mins(p.start,p.end)-(+p.awake||0);if(m>0&&m>(night.get(d)||0))night.set(d,m)}
- V['Noites de sono ótimas']=countIf(night,m=>m>450);V['Noites com mais de 7h30']=countIf(night,m=>m>450);V['Noites com mais de 6h']=bestStreak([...night].filter(([,m])=>m>360).map(([d])=>d));
+ V['Noites de sono ótimas']=countIf(night,m=>m>450);V['Noites com mais de 7h30']=countIf(night,m=>m>450);V['Noites com mais de 6h']=countIf(night,m=>m>360); // nada no álbum precisa ser seguido: conta as noites do ano
  // água (Gota)
  const agua=tally();for(const r of S.gota){if(r.kind!=='entry')continue;const p=r.payload||{};if(p.deleted||!ok(p.date))continue;inc(agua,p.date,+p.ml||0)}
  V['Dias com 2,5 L de água']=countIf(agua,v=>v>=2500);V['Dias com 3 L de água']=countIf(agua,v=>v>=3000);V['Dias com 4 L de água']=countIf(agua,v=>v>=4000);
