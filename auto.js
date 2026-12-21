@@ -8,11 +8,11 @@ const countIf=(m,f)=>[...m.entries()].filter(([d,v])=>f(v,d)).length;
 const bestStreak=dates=>{const ds=[...new Set(dates)].sort();let best=0,run=0,prevT=null;for(const d of ds){const t=Date.parse(d+'T12:00:00Z');run=prevT!==null&&Math.round((t-prevT)/864e5)===1?run+1:1;prevT=t;best=Math.max(best,run)}return best};
 async function rows(table,cols){const {data,error}=await sb.from(table).select(cols);if(error){console.warn('auto',table,error.message);return[]}return data||[]}
 
-async function loadSources(){const [pausa,gota,emo,wb,ciclo,pixel,seq,cult,ritmo,fich,mara,prosa,diva,ensaio,lume,discos,pauta,camarim]=await Promise.all([
+async function loadSources(){const [pausa,gota,emo,wb,ciclo,pixel,seq,cult,ritmo,fich,mara,prosa,diva,ensaio,lume,discos,pauta,camarim,pipoca]=await Promise.all([
   rows('pausa_entries','payload'),rows('gota_items','kind,payload'),rows('emotion_entries','date,family'),rows('daily_wellbeing','date,details'),rows('ciclos_diario','dia,registro'),rows('pixel_days','day,total'),
   rows('sequencia_daily','day,data'),rows('cultivo_data','data'),rows('ritmo_state','payload'),rows('fichario_state','data'),rows('maratona_items','payload'),rows('prosa_items','payload'),rows('diva_items','payload'),
-  rows('ensaio_items','payload'),rows('lume_items','kind,payload'),rows('discos_albums','completed_at'),rows('pauta_state','data'),rows('camarim_entries','kind,data')]);
- return {pausa,gota,emo,wb,ciclo,pixel,seq,cult,ritmo,fich,mara,prosa,diva,ensaio,lume,discos,pauta,camarim}}
+  rows('ensaio_items','payload'),rows('lume_items','kind,payload'),rows('discos_albums','completed_at'),rows('pauta_state','data'),rows('camarim_entries','kind,data'),rows('pipoca_items','payload')]);
+ return {pausa,gota,emo,wb,ciclo,pixel,seq,cult,ritmo,fich,mara,prosa,diva,ensaio,lume,discos,pauta,camarim,pipoca}}
 
 // valor de cada série (nome da série → número), só com dados de START em diante
 function metrics(S,START,END){const ok=d=>d&&d>=START&&d<=END,V={};
@@ -39,6 +39,10 @@ function metrics(S,START,END){const ok=d=>d&&d>=START&&d<=END,V={};
  V['Dias de arrumar a casa']=S.seq.filter(r=>ok(r.day)&&p90(r.data?.house)).length;
  // fé (Cultivo)
  const log=S.cult[0]?.data?.dailyPrayerLog||{};V['Dias de oração']=Object.entries(log).filter(([d,a])=>ok(d)&&Array.isArray(a)&&a.length).length;
+ // promessa cumprida (Cultivo): dias creditados + dias registrados depois chegam ao total da promessa
+ V['Promessa cumprida']=(S.cult[0]?.data?.promises||[]).filter(p=>{const need=+p.days||0;if(!need)return false;const from=p.creditedAsOf||'';let n=+p.creditedDays||0,doneOn=null;const req=(p.prayerIds||[]).length;
+  for(const d of Object.keys(p.log||{}).sort()){if(from&&d<=from)continue;const a=p.log[d];if(Array.isArray(a)&&a.length){n++;if(n>=need){doneOn=d;break}}}
+  if(!doneOn&&n>=need)doneOn=from;return ok(doneOn)}).length;
  // movimento (Ritmo)
  const R=S.ritmo[0]?.payload||{},acts=[...(R.activities||[]),...(R.hevyHistory||[])].filter(a=>a&&ok(a.date||ymd(a.start)));
  const dayOf=a=>a.date||ymd(a.start),typed=t=>new Set(acts.filter(a=>a.type===t).map(dayOf)).size;
@@ -48,6 +52,10 @@ function metrics(S,START,END){const ok=d=>d&&d>=START&&d<=END,V={};
  const cams=acts.filter(a=>a.type==='Caminhada').map(km);V['Caminhada de uma vez']=cams.length?Math.max(...cams):0;V['Km caminhados no ano']=cams.reduce((s,x)=>s+x,0);
  const steps=Object.entries(R.daily||{}).filter(([d])=>ok(d)).map(([,x])=>+x?.steps||0);
  V['Dias com 6 mil passos']=steps.filter(s=>s>=6000).length;V['Dias com 8 mil passos']=steps.filter(s=>s>=8000).length;V['Passos somados no ano']=steps.reduce((s,x)=>s+x,0);
+ // cargas (Ritmo/Hevy): maior carga numa série normal
+ const CARGA={'Puxada alta':'Puxada Alta (Cabo)','Tríceps com corda':'Tríceps na Polia com Corda','Leg press 45º':'Leg Press 45º (Máquina)','Cadeira extensora':'Cadeira Extensora (Máquina)','Cadeira flexora':'Cadeira Flexora (Máquina)','Cadeira adutora':'Cadeira Adutora (Máquina)','Elevação lateral':'Elevação Lateral (Halter)','Rosca direta':'Rosca Direta (Halter)','Rosca martelo':'Rosca Martelo (Halter)','Elevação pélvica':'Elevação Pélvica (Máquina)','Leg press unilateral reto':'Leg Press Unilateral (Máquina)','Cadeira abdutora':'Cadeira Abdutora (Máquina)'};
+ const maxKg={};for(const h of (R.hevyHistory||[]))if(ok(h.date||ymd(h.start)))for(const e of h.exercises||[])for(const st of e.sets||[])if(st.type!=='warmup'&&+st.kg>0)maxKg[e.name]=Math.max(maxKg[e.name]||0,+st.kg);
+ for(const [alb,hv] of Object.entries(CARGA))V[alb]=maxKg[hv]||0;
  // estudo (Fichário, minutos)
  V['Horas de estudo no ano']=(S.fich[0]?.data?.sessions||[]).filter(s=>ok(s.date)).reduce((t,s)=>t+(+s.min||0),0)/60;
  // lazer
@@ -59,6 +67,7 @@ function metrics(S,START,END){const ok=d=>d&&d>=START&&d<=END,V={};
  V['Álbuns novos no ano']=S.discos.filter(r=>ok(r.completed_at)).length;
  const posts=(S.pauta[0]?.data?.posts||[]).filter(p=>p.status==='publicado'&&ok(p.date)),ch=re=>posts.filter(p=>(p.channels||[]).some(c=>re.test(c))).length;
  V['Stories no ano']=ch(/stor/i);V['Posts no feed no ano']=ch(/feed|ig_post|^ig$/i);V['Postagens no X no ano']=ch(/^x$|twitter|^x_/i);V['Posts no LinkedIn no ano']=ch(/linkedin|^li$/i);
+ V['Filmes no ano']=(S.pipoca||[]).filter(r=>ok(ymd(r.payload?.watchedDate))).length;
  V['Looks do dia no ano']=new Set(S.camarim.filter(r=>r.kind==='looks'&&ok(r.data?.date)).map(r=>r.data.date)).size;
  return V}
 
@@ -66,7 +75,7 @@ function metrics(S,START,END){const ok=d=>d&&d>=START&&d<=END,V={};
 async function autoRun(opts={}){if(!cur)return 0;const START=opts.start||`${cur.year}-01-01`,END=`${cur.year}-12-31`,hoje=today();if(hoje<START&&!opts.start)return 0;
  let S;try{S=await loadSources()}catch(e){console.warn('auto',e);return 0}const V=metrics(S,START,END);window.__autoV=V;
  const awarded=new Set(cur.data.awarded||[]),novos=[],marcar=[];
- for(const p of cur.data.pages)for(const g of p.groups||[]){if(!(g.name in V)||g.exp||g.special)continue;const v=V[g.name],list=p.slots.filter(s=>s.grp===g.id).sort((a,b)=>a.ms-b.ms);
+ for(const p of cur.data.pages)for(const g of p.groups||[]){if(!(g.name in V)||g.exp)continue;const v=V[g.name],list=p.slots.filter(s=>s.grp===g.id).sort((a,b)=>a.ms-b.ms);
   list.forEach((s,i)=>{if(s.ms>v+1e-9||awarded.has(s.id))return;marcar.push(s.id);const f=figs.get(s.id);if(f&&f.note!=='teste')return;
    novos.push({id:uid(),slots:list.slice(Math.max(0,i-3),i+1).map(x=>x.id),date:hoje,auto:true})})}
  if(!marcar.length)return 0;
