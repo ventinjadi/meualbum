@@ -33,7 +33,7 @@ function metrics(S,START,END){const ok=d=>d&&d>=START&&d<=END,V={};
  V['Gravidez']=S.ciclo.filter(r=>ok(r.dia)&&r.registro?.gravidez).length; // registrada no Ciclos (dia da confirmação)
  // tempo de tela (Pixel, minutos por dia)
  const tela=tally();for(const r of S.pixel){if(!ok(r.day))continue;tela.set(r.day,Math.max(tela.get(r.day)||0,+r.total||0))}
- V['Dias com até 2h30 de tela']=countIf(tela,t=>t<=150);V['Dias com até 3h30 de tela']=countIf(tela,t=>t>150&&t<=210);V['Dias com até 4h30 de tela']=countIf(tela,t=>t>210&&t<=270);V['Dias com mais de 5h30 de tela']=countIf(tela,t=>t>330);
+ V['Dias com até 2h30 de tela']=countIf(tela,t=>t<=150);V['Dias com até 3h30 de tela']=countIf(tela,t=>t>150&&t<=210);V['Dias com até 4h30 de tela']=countIf(tela,t=>t>210&&t<=270);V['Dias com até 5h30 de tela']=countIf(tela,t=>t>270&&t<=330);V['Dias com mais de 5h30 de tela']=countIf(tela,t=>t>330); // mesmas faixas do Pixel
  // rotinas e casa (Sequência)
  const p90=x=>x&&x.total>0&&x.done/x.total>=.9;
  for(const [k,n] of [['manha','manhã'],['tarde','tarde'],['noite','noite']])V['Dias com 90% da rotina da '+n]=S.seq.filter(r=>ok(r.day)&&p90(r.data?.periods?.[k])).length;
