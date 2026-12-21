@@ -6,7 +6,7 @@ const PK_RANK={normal:0,holo:1,gold:2,special:3},DUP_TROCA=4;
 const packsOf=d=>Array.isArray(d?.packs)?d.packs.filter(p=>p&&IDRE.test(p.id)&&Array.isArray(p.slots)&&p.slots.length>=1&&p.slots.length<=4):[];
 const mesaOf=d=>Array.isArray(d?.mesa)?d.mesa.filter(m=>m&&IDRE.test(m.id)&&IDRE.test(m.slot)&&slotById(m.slot)):[];
 const dupItems=()=>{const seen=new Set();return mesaOf(cur.data).filter(m=>{if(figs.has(m.slot))return true;if(seen.has(m.slot))return true;seen.add(m.slot);return false})};
-const expSlots=()=>allSlots(cur.data).filter(s=>s.grp&&groupOf(s)?.months);
+const expGroup=()=>{for(const pg of cur.data.pages)for(const g of pg.groups||[])if(g.exp)return{p:pg,g};return null};
 
 function packBanner(n,onOpen){document.getElementById('pkban')?.remove();if(!n)return;
  const b=document.createElement('div');b.id='pkban';b.className='pkban';b.setAttribute('role','status');
@@ -29,7 +29,7 @@ function mesaBox(){const sum=document.querySelector('#book .page.sum');if(!sum||
   <div class="dupdots">${Array.from({length:DUP_TROCA},(_,i)=>`<i class="${i<(trocas?DUP_TROCA:k)?'on':''}"></i>`).join('')}</div><small class="muted" style="text-align:left">${trocas?`Dá para trocar ${trocas*DUP_TROCA} duplicatas por ${trocas} ${trocas===1?'Experiência':'Experiências'}!`:`Faltam ${DUP_TROCA-k} duplicatas para trocar por uma Experiência`}</small>`;
  box.onclick=openMesa;(sum.querySelector('.ph')||sum.firstElementChild).after(box)}
 
-window.packsAfterRender=()=>{chips();mesaBox()};
+window.packsAfterRender=()=>{chips();mesaBox();expButton()};
 window.packsOnOpen=()=>{chips();const n=packsOf(cur.data).length;if(n)packBanner(n,openNextPack)};
 window.packsOnShelf=()=>{const tot=albums.reduce((t,a)=>t+packsOf(a.data).length,0);if(!tot)return document.getElementById('pkban')?.remove();
  const al=albums.find(a=>packsOf(a.data).length);packBanner(tot,async()=>{await openAlbum(al.id);document.getElementById('pkban')?.remove();openNextPack()})};
@@ -87,10 +87,10 @@ async function drawMesa(ov){const mesa=mesaOf(cur.data),piles=new Map();
  for(const m of mesa){if(!piles.has(m.slot))piles.set(m.slot,[]);piles.get(m.slot).push(m)}
  const list=[...piles.entries()].map(([sid,items])=>{const s=slotById(sid),stuck=figs.has(sid);return{s,items,stuck,nd:stuck?items.length:items.length-1,ci:cardInfo(s)}})
   .sort((a,b)=>(a.stuck-b.stuck)||PK_RANK[b.ci.mode]-PK_RANK[a.ci.mode]||numOf(a.s.id)-numOf(b.s.id));
- const nd=dupItems().length,novas=list.filter(p=>!p.stuck).length,trocas=Math.floor(nd/DUP_TROCA),livres=expSlots().filter(s=>!figs.has(s.id)).length,temTeste=mesa.some(m=>m.test)||testes().length;
+ const nd=dupItems().length,novas=list.filter(p=>!p.stuck).length,trocas=Math.floor(nd/DUP_TROCA),livres=expGroup()?1:0,temTeste=mesa.some(m=>m.test)||testes().length;
  ov.innerHTML=`<div class="mshd"><button type="button" class="msx" data-m="fechar" aria-label="Voltar ao álbum">‹</button><div class="grow"><h2 class="serif">Mesa de figurinhas</h2><small>${mesa.length} ${mesa.length===1?'carta':'cartas'} · ${novas} ${novas===1?'nova':'novas'} · ${nd} ${nd===1?'duplicata':'duplicatas'}</small></div></div>
   <div class="msbar"><div class="dupdots">${Array.from({length:DUP_TROCA},(_,i)=>`<i class="${i<(trocas?DUP_TROCA:nd%DUP_TROCA)?'on':''}"></i>`).join('')}</div>
-   ${trocas&&livres?`<button type="button" class="primary" data-m="troca">Trocar 4 duplicatas por uma Experiência 🎟️</button>`:`<small>${nd%DUP_TROCA}/${DUP_TROCA} duplicatas para a próxima Experiência</small>`}
+   ${trocas&&livres?`<button type="button" class="primary" data-m="troca">Trocar 4 duplicatas por uma Experiência 📸</button>`:`<small>${nd%DUP_TROCA}/${DUP_TROCA} duplicatas para a próxima Experiência</small>`}
    ${novas>1?`<button type="button" data-m="todas">Colar todas as novas ✦</button>`:''}</div>
   <div class="mstable">${list.length?list.map((p,i)=>`<button type="button" class="pile${p.stuck?' isdup':''} ${p.ci.mode}" data-pile="${esc(p.s.id)}" style="--r:${rnd(p.s.id,-7,7).toFixed(1)}deg;--d:${i*.04}s">
      ${p.items.length>1?`<span class="under" style="--r2:${rnd(p.s.id+'b',-9,9).toFixed(1)}deg"></span>`:''}${p.items.length>2?`<span class="under" style="--r2:${rnd(p.s.id+'c',-12,12).toFixed(1)}deg"></span>`:''}
@@ -119,20 +119,29 @@ async function colaDaMesa(sid,quiet){const mesa=mesaOf(cur.data),it=mesa.find(m=
   return await modify(d=>{d.mesa=(d.mesa||[]).filter(m=>m.id!==it.id)})}
  catch(e){if(!quiet)toast('Não consegui colar: '+(e.message||e),5000);return false}}
 
-// trocar 4 duplicatas da mesa por uma carta de Experiências (escolhendo o mês)
-async function trocaExperiencia(){const dups=dupItems(),livres=expSlots().filter(s=>!figs.has(s.id));if(dups.length<DUP_TROCA||!livres.length)return;
- const mesAtual=new Date().getMonth()+1,pre=(livres.find(s=>s.ms===mesAtual)||livres[0]).id;
- const v=await ask(`<h2>Trocar duplicatas 🔁</h2><p style="margin-top:6px">Use ${DUP_TROCA} duplicatas da mesa para colar uma carta de <b>Experiências</b>.</p><label>Mês da experiência</label><select id="xm">${livres.map(s=>`<option value="${esc(s.id)}"${s.id===pre?' selected':''}>${esc(s.name)}</option>`).join('')}</select><div class="cardprev"><img id="xprev" alt="Carta"></div><label>Data</label><input id="xd" type="date" value="${today()}"><label>Qual foi a experiência? (opcional)</label><textarea id="xno" rows="2" maxlength="500" placeholder="ex.: primeira vez num show ao ar livre!"></textarea>`,
-  [['cancel','Cancelar'],['ok','Trocar e colar ✦','primary']],()=>{const up=async()=>{try{$('xprev').src=await cardURL(slotById($('xm').value),600)}catch{}};$('xm').onchange=up;up()},()=>/^\d{4}-\d{2}-\d{2}$/.test($('xd').value)||($('derr').textContent='Escolha a data.',false));
- if(v!=='ok')return;const s=slotById($('xm').value),date=$('xd').value,note=$('xno').value.slice(0,500),ci=cardInfo(s);
- // gasta primeiro as duplicatas de teste
- const gastar=[...dups].sort((a,b)=>(b.test?1:0)-(a.test?1:0)).slice(0,DUP_TROCA),ids=new Set(gastar.map(m=>m.id)),teste=gastar.some(m=>m.test);toast('Colando…',8000);
- try{const [thumb,src]=await Promise.all([cardURL(s,360),cardURL(s,600)]);
-  const {data,error}=await sb.from('mural_figurinhas').insert({user_id:user.id,album_id:cur.id,slot_id:s.id,thumb,src,px:50,py:50,conquered_on:date,note:teste?'teste':note,shiny:ci.mode!=='normal',won:true}).select(FIGCOLS).single();if(error)throw error;
-  figs.set(s.id,data);prev.delete(s.id);
-  if(!await modify(d=>{d.mesa=(d.mesa||[]).filter(m=>!ids.has(m.id))}))return;
-  confetti(ci.mode==='gold'?140:60);toast(`Experiência de ${s.name} colada! 🎟️`,3200);const ov=document.getElementById('msov');if(ov)drawMesa(ov)}
- catch(e){toast('Não consegui trocar: '+(e.message||e),5000)}}
+// trocar 4 duplicatas da mesa por uma carta de Experiência: foto sua, o que foi, onde e quando (quantas quiser, em qualquer mês)
+async function trocaExperiencia(){const dups=dupItems(),eg=expGroup();if(!eg)return toast('Falta a página Experiências no álbum.');if(dups.length<DUP_TROCA)return toast(`Você precisa de ${DUP_TROCA} duplicatas na mesa.`);
+ const st={src:null,ar:1,px:50,py:50};
+ const v=await ask(`<h2>Nova Experiência 📸</h2><p class="muted" style="margin-top:4px;font-size:13px">Custa ${DUP_TROCA} duplicatas da mesa. Você tem ${dups.length}.</p>${frameHTML('Toque para escolher a foto · arraste para enquadrar')}<label>O que você viveu?</label><input id="xt" maxlength="40" placeholder="ex.: Show do Caetano"><label>Onde?</label><input id="xl" maxlength="40" placeholder="ex.: Concha Acústica, Salvador"><label>Quando?</label><input id="xd" type="date" value="${today()}"><label>Como foi (opcional)</label><textarea id="xno" rows="2" maxlength="500" placeholder="ex.: cantei todas!"></textarea>`,
+  [['cancel','Cancelar'],['ok','Criar carta ✦','primary']],()=>mountFrame(st,null,null),()=>{if(!st.src){$('derr').textContent='Escolha uma foto da experiência.';return false}if(!$('xt').value.trim()){$('derr').textContent='Diga o que você viveu.';return false}if(!/^\d{4}-\d{2}-\d{2}$/.test($('xd').value)){$('derr').textContent='Escolha a data.';return false}return true});
+ if(v!=='ok')return;const title=$('xt').value.trim().slice(0,40),place=$('xl').value.trim().slice(0,40),date=$('xd').value,note=$('xno').value.slice(0,500),ms=+date.slice(5,7);
+ const gastar=[...dupItems()].sort((a,b)=>(b.test?1:0)-(a.test?1:0)).slice(0,DUP_TROCA),ids=new Set(gastar.map(m=>m.id)),teste=gastar.some(m=>m.test),sid=uid();toast('Criando a carta…',10000);
+ try{const thumb0=await makeThumb(st.src,st.px,st.py);
+  const r1=await sb.from('mural_figurinhas').insert({user_id:user.id,album_id:cur.id,slot_id:sid,thumb:thumb0,src:st.src,px:st.px,py:st.py,conquered_on:date,note:teste?'teste':note,shiny:false,won:false}).select(FIGCOLS).single();if(r1.error)throw r1.error;prev.set(sid,r1.data);
+  const ok=await modify(d=>{const pg=d.pages.find(x=>x.id===eg.p.id),slot={id:sid,name:title,grp:eg.g.id,ms,date,...(place?{place}:{})};
+   const at=pg.slots.findIndex(x=>x.grp===eg.g.id&&(x.date||'')>date);at<0?pg.slots.push(slot):pg.slots.splice(at,0,slot);d.mesa=(d.mesa||[]).filter(m=>!ids.has(m.id))});
+  if(!ok){await delRows([r1.data.id]);prev.delete(sid);return}
+  const s=slotById(sid),[thumb,src]=await Promise.all([cardURL(s,360),cardURL(s,600)]);
+  const r2=await sb.from('mural_figurinhas').update({thumb,src,px:50,py:50,won:true}).eq('id',r1.data.id).select(FIGCOLS).single();if(r2.error)throw r2.error;
+  prev.delete(sid);figs.set(sid,r2.data);render();confetti(120);toast(`Experiência “${title}” colada! 📸`,3400);const ov=document.getElementById('msov');if(ov)drawMesa(ov)}
+ catch(e){toast('Não consegui criar a carta: '+(e.message||e),5000)}}
+window.novaExperiencia=trocaExperiencia;
+
+// botão de criar experiência na página Experiências
+function expButton(){const eg=cur&&expGroup();if(!eg)return;const pgEl=document.querySelector(`#book .page[data-page="${eg.p.id}"]`);if(!pgEl||pgEl.querySelector('.expnew'))return;
+ const n=dupItems().length,b=document.createElement('div');b.className='expnew';
+ b.innerHTML=`<p>Cada Experiência é uma carta com uma foto sua de algo que você viveu. Crie quantas conseguir, em qualquer mês — cada uma custa ${DUP_TROCA} duplicatas.</p><button type="button" class="${n>=DUP_TROCA?'primary':''}" ${n>=DUP_TROCA?'':'disabled'}>＋ Nova Experiência 📸 <small>(${n}/${DUP_TROCA} duplicatas)</small></button>`;
+ b.querySelector('button').onclick=trocaExperiencia;(pgEl.querySelector('.ph')||pgEl.firstElementChild).after(b)}
 
 // tudo o que veio de pacotes de teste leva a marca 'teste' e pode ser apagado de uma vez
 const testes=()=>[...figs.values()].filter(f=>f&&f.note==='teste');
