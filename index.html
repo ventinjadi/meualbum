@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#6b1a28"><title>Meu Álbum</title><meta name="mural-version" content="41"><link rel="icon" href="icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.svg"><meta name="apple-mobile-web-app-capable" content="yes">
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#6b1a28"><title>Meu Álbum</title><meta name="mural-version" content="42"><link rel="icon" href="icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.svg"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=DM+Sans:wght@400;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
 <style>
@@ -103,6 +103,26 @@ dialog{width:min(94vw,500px);max-height:92dvh;overflow:auto;border:0;border-radi
 .pkfoot{position:absolute;bottom:calc(28px + env(safe-area-inset-bottom));left:16px;right:16px;text-align:center;color:#f6e6d8;font-size:13px;display:grid;gap:10px;justify-items:center;animation:pkin .5s .5s backwards}.pkfoot button{min-width:220px}
 .pctag{position:absolute;left:50%;top:-12px;transform:translateX(-50%);white-space:nowrap;font-size:11px;font-weight:700;padding:4px 10px;border-radius:99px;box-shadow:0 4px 10px #0005;opacity:0;transition:opacity .3s}.pc.front .pctag,.pcards.grid .pctag{opacity:1}.novat{background:#fff3c0;color:#6b4a10}.dupt{background:#e7e2ee;color:#4b3c63}.pc.dup img{filter:saturate(.55) brightness(.92)}
 .dupbox{margin:14px 16px 4px;padding:12px 14px;border-radius:16px;background:#fff;border:1px solid #ecdcc4;display:grid;gap:10px}.duphd{display:flex;gap:10px;align-items:center}.dupico{font-size:24px}.duphd b{display:block}.duphd small{color:var(--muted);font-size:12px}.dupdots{display:flex;gap:6px}.dupdots i{flex:1;height:8px;border-radius:99px;background:#efe4d3}.dupdots i.on{background:linear-gradient(90deg,#c9762a,#e9b04a)}
+.mschip{display:inline-flex;gap:4px;align-items:center;font-size:15px}.mschip b{font-size:13px}
+button.dupbox{width:calc(100% - 32px);text-align:left;font:inherit;color:inherit;cursor:pointer}.dupgo{font-size:22px;color:var(--muted)}
+.msov{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;opacity:0;transition:opacity .3s;color:#fff8ee;
+ background:radial-gradient(ellipse at 50% 30%,#ffffff14,transparent 60%),repeating-linear-gradient(90deg,#0000 0 3px,#00000012 3px 4px,#0000 4px 11px),repeating-linear-gradient(0deg,#ffffff08 0 1px,#0000 1px 7px),linear-gradient(90deg,#7a4520,#8e552a 18%,#7b4621 35%,#94592c 52%,#7e4822 70%,#8b5228 86%,#77431f)}
+.msov.on{opacity:1}.msov::after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 120px #2a1408cc}
+.mshd{display:flex;gap:10px;align-items:center;padding:calc(12px + env(safe-area-inset-top)) 14px 6px;position:relative;z-index:1}.mshd h2{font-size:24px;margin:0;color:#fff4e2;text-shadow:0 2px 4px #0006}.mshd small{color:#f3dcc0}
+.msx{background:#fff2;border:0;color:#fff;font-size:22px;width:40px;height:40px;border-radius:50%}
+.msbar{position:relative;z-index:1;margin:6px 14px 4px;padding:10px 12px;border-radius:14px;background:#2a140a66;backdrop-filter:blur(3px);display:grid;gap:8px}.msbar small{color:#f3dcc0;font-size:12px}.msbar .dupdots i{background:#ffffff25}.msbar .dupdots i.on{background:linear-gradient(90deg,#e9b04a,#ffd76a)}.msbar button:not(.primary){background:#fff3;color:#fff;border:0}
+.mstable{position:relative;z-index:1;flex:1;overflow:auto;padding:22px 16px calc(90px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(auto-fill,minmax(min(42vw,170px),1fr));gap:26px 18px;align-content:start}
+.pile{position:relative;background:none;border:0;padding:0;aspect-ratio:3/4;transform:rotate(var(--r));animation:msdrop .45s backwards;animation-delay:var(--d);cursor:pointer}
+@keyframes msdrop{from{opacity:0;transform:translateY(-40px) rotate(calc(var(--r) * 3)) scale(1.1)}}
+.pile img{position:relative;width:100%;height:100%;object-fit:cover;border-radius:10px;box-shadow:0 8px 16px #1a0a0480,0 2px 4px #0006;background:#e8dccb;display:block;z-index:2}
+.pile .under{position:absolute;inset:0;border-radius:10px;background:#f4ead9;box-shadow:0 6px 12px #1a0a0470;transform:rotate(var(--r2)) translate(4px,4px);z-index:1}
+.pile.gold img,.pile.special img{box-shadow:0 0 0 2px #f6d77a,0 0 22px #ffd76a99,0 8px 16px #1a0a0480}.pile.holo img{box-shadow:0 0 0 2px #e8d8ff,0 0 20px #b48aff88,0 8px 16px #1a0a0480}
+.pile.isdup img{filter:saturate(.6) brightness(.9)}
+.pile .ptg{position:absolute;z-index:3;left:50%;bottom:-11px;transform:translateX(-50%);white-space:nowrap;font-size:11px;font-weight:700;padding:4px 9px;border-radius:99px;box-shadow:0 3px 8px #0006}.ptg.new{background:#fff3c0;color:#6b4a10}.ptg.dup{background:#e7e2ee;color:#4b3c63}
+.pile .cnt{position:absolute;z-index:3;top:-8px;right:-8px;min-width:30px;height:30px;border-radius:99px;background:#8b1e3f;color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center;box-shadow:0 3px 8px #0007;border:2px solid #fff6}
+.pile .tst{position:absolute;z-index:3;top:-8px;left:-6px;font-size:16px}
+.msempty{grid-column:1/-1;text-align:center;padding:60px 20px;color:#f3dcc0}.msempty span{font-size:56px}.msempty p{font-size:18px;margin:8px 0 4px;color:#fff4e2}
+.msfoot{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;z-index:2}.msfoot button{background:#2a140a99;color:#f3dcc0;border:0;font-size:12px}
 [hidden]{display:none!important}
 </style></head><body>
 <div id="toast" class="toast" role="status"></div>
@@ -122,6 +142,6 @@ dialog{width:min(94vw,500px);max-height:92dvh;overflow:auto;border:0;border-radi
 <input type="file" id="file" accept="image/*" hidden>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="cards.js?v=46"></script>
-<script src="pacotes.js?v=3"></script>
+<script src="pacotes.js?v=4"></script>
 <script src="app.js?v=46"></script>
 </body></html>
