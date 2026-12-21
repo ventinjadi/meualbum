@@ -46,11 +46,13 @@ function metrics(S,START,END){const ok=d=>d&&d>=START&&d<=END,V={};
  // movimento (Ritmo)
  const R=S.ritmo[0]?.payload||{},acts=[...(R.activities||[]),...(R.hevyHistory||[])].filter(a=>a&&ok(a.date||ymd(a.start)));
  const dayOf=a=>a.date||ymd(a.start),typed=t=>new Set(acts.filter(a=>a.type===t).map(dayOf)).size;
- V['Dias em movimento']=new Set(acts.map(dayOf)).size;V['Dias de musculação']=typed('Musculação');V['Dias de natação']=typed('Natação');V['Dias de alongamento']=typed('Alongamento');V['Dias de caminhada']=typed('Caminhada');
+ V['Dias de musculação']=typed('Musculação');V['Dias de natação']=typed('Natação');V['Dias de alongamento']=typed('Alongamento');V['Dias de caminhada']=typed('Caminhada');
  const km=a=>+a.km||(+a.distance>0?+a.distance/1000:0);
  V['Km nadados no ano']=acts.filter(a=>a.type==='Natação').reduce((s,a)=>s+km(a),0);
  const cams=acts.filter(a=>a.type==='Caminhada').map(km);V['Caminhada de uma vez']=cams.length?Math.max(...cams):0;V['Km caminhados no ano']=cams.reduce((s,x)=>s+x,0);
  const steps=Object.entries(R.daily||{}).filter(([d])=>ok(d)).map(([,x])=>+x?.steps||0);
+ // dia em movimento: bateu 6 mil passos, nadou ou malhou
+ V['Dias em movimento']=new Set([...Object.entries(R.daily||{}).filter(([d,x])=>ok(d)&&(+x?.steps||0)>=6000).map(([d])=>d),...acts.filter(a=>a.type==='Natação'||a.type==='Musculação').map(dayOf)]).size;
  V['Dias com 6 mil passos']=steps.filter(s=>s>=6000).length;V['Dias com 8 mil passos']=steps.filter(s=>s>=8000).length;V['Passos somados no ano']=steps.reduce((s,x)=>s+x,0);
  // cargas (Ritmo/Hevy): maior carga numa série normal
  const CARGA={'Puxada alta':'Puxada Alta (Cabo)','Tríceps com corda':'Tríceps na Polia com Corda','Leg press 45º':'Leg Press 45º (Máquina)','Cadeira extensora':'Cadeira Extensora (Máquina)','Cadeira flexora':'Cadeira Flexora (Máquina)','Cadeira adutora':'Cadeira Adutora (Máquina)','Elevação lateral':'Elevação Lateral (Halter)','Rosca direta':'Rosca Direta (Halter)','Rosca martelo':'Rosca Martelo (Halter)','Elevação pélvica':'Elevação Pélvica (Máquina)','Leg press unilateral reto':'Leg Press Unilateral (Máquina)','Cadeira abdutora':'Cadeira Abdutora (Máquina)'};
