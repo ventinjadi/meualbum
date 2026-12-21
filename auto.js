@@ -11,7 +11,7 @@ async function rows(table,cols){const {data,error}=await sb.from(table).select(c
 async function loadSources(){const [pausa,gota,emo,wb,ciclo,pixel,seq,cult,ritmo,fich,mara,prosa,diva,ensaio,lume,discos,pauta,camarim,pipoca,menu,pulso,bolso]=await Promise.all([
   rows('pausa_entries','payload'),rows('gota_items','kind,payload'),rows('emotion_entries','date,family'),rows('daily_wellbeing','date,details'),rows('ciclos_diario','dia,registro'),rows('pixel_days','day,total'),
   rows('sequencia_daily','day,data'),rows('cultivo_data','data'),rows('ritmo_state','payload'),rows('fichario_state','data'),rows('maratona_items','payload'),rows('prosa_items','payload'),rows('diva_items','payload'),
-  rows('ensaio_items','payload'),rows('lume_items','kind,payload'),rows('discos_albums','completed_at'),rows('pauta_state','data'),rows('camarim_entries','kind,data'),rows('pipoca_items','payload'),rows('menu_state','items:data->items'),rows('pulso_records','kind,data'),rows('bolso_state','boxes:data->boxes,tx:data->tx')]);
+  rows('ensaio_items','payload'),rows('lume_items','kind,payload'),rows('discos_albums','completed_at'),rows('pauta_state','data'),rows('camarim_entries','kind,data'),rows('pipoca_items','payload'),rows('menu_state','items:data->items,goals:data->goals,kcalRange:data->kcalRange,freeMeals:data->freeMeals'),rows('pulso_records','kind,data'),rows('bolso_state','boxes:data->boxes,tx:data->tx')]);
  return {pausa,gota,emo,wb,ciclo,pixel,seq,cult,ritmo,fich,mara,prosa,diva,ensaio,lume,discos,pauta,camarim,pipoca,menu,pulso,bolso}}
 
 // valor de cada série (nome da série → número), só com dados de START em diante
@@ -67,6 +67,10 @@ function metrics(S,START,END){const ok=d=>d&&d>=START&&d<=END,V={};
    if(active===null&&num(c.other)!==null){const w=(R.activities||[]).filter(x=>x.date===d&&num(x.kcal)!==null);if(w.length)active=w.reduce((t,x)=>t+ +x.kcal,0)+ +c.other}
    const thermal=num(c.thermic)??Math.round(intake*.1);if(tmb===null||active===null)continue;const g=goals.find(x=>x.start<=d);if(tmb+active+thermal-intake>=(g?+g.daily:350))n++}
   V['Dias na meta de déficit calórico']=n}
+ // dieta (Menu): dias já encerrados em que as calorias ficaram dentro da faixa da meta (com a margem da refeição livre)
+ {const M=S.menu?.[0]||{},g=+(M.goals?.kcal),R0={below:150,above:150,freeBelow:150,freeAbove:600,...(M.kcalRange&&typeof M.kcalRange==='object'?M.kcalRange:{})},fm=M.freeMeals||{},kc=new Map(),hoje=today();
+  if(g>0){for(const i of M.items||[]){if(!ok(i.day)||i.day>=hoje||!['done','extra'].includes(i.status))continue;const f=i.actual;if(!f||!f.qty||f.n?.kcal==null)continue;inc(kc,i.day,+f.n.kcal*+f.qty/+f.base)}
+   V['Dias seguindo a dieta']=countIf(kc,(v,d)=>{const free=!!fm[d],lo=Math.max(0,g-(free?+R0.freeBelow:+R0.below)),hi=g+(free?+R0.freeAbove:+R0.above);return v>=lo&&v<=hi})}}
  // dinheiro guardado (Bolso): o que entrou a mais nas suas caixinhas no ano (depósitos − retiradas)
  {const B=S.bolso?.[0]||{},mine=new Set((B.boxes||[]).filter(b=>b.owner!=='third').map(b=>b.id));
   V['Dinheiro guardado']=(B.tx||[]).filter(t=>mine.has(t.box)&&ok(t.date)).reduce((s,t)=>s+(t.kind==='deposit'?+t.amount:t.kind==='withdraw'?-t.amount:0),0)/100}
