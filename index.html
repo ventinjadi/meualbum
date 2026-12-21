@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#6b1a28"><title>Meu Álbum</title><meta name="mural-version" content="39"><link rel="icon" href="icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.svg"><meta name="apple-mobile-web-app-capable" content="yes">
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#6b1a28"><title>Meu Álbum</title><meta name="mural-version" content="40"><link rel="icon" href="icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.svg"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=DM+Sans:wght@400;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
 <style>
@@ -101,6 +101,8 @@ dialog{width:min(94vw,500px);max-height:92dvh;overflow:auto;border:0;border-radi
 .pkhint{position:absolute;bottom:calc(70px + env(safe-area-inset-bottom));color:#f6e6d8;font-size:14px;letter-spacing:.04em;animation:pkfade 1.6s ease-in-out infinite}@keyframes pkfade{50%{opacity:.45}}
 .pkskip{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;background:#fff2;color:#fff;border:0;border-radius:99px;padding:8px 14px}
 .pkfoot{position:absolute;bottom:calc(28px + env(safe-area-inset-bottom));left:16px;right:16px;text-align:center;color:#f6e6d8;font-size:13px;display:grid;gap:10px;justify-items:center;animation:pkin .5s .5s backwards}.pkfoot button{min-width:220px}
+.pctag{position:absolute;left:50%;top:-12px;transform:translateX(-50%);white-space:nowrap;font-size:11px;font-weight:700;padding:4px 10px;border-radius:99px;box-shadow:0 4px 10px #0005;opacity:0;transition:opacity .3s}.pc.front .pctag,.pcards.grid .pctag{opacity:1}.novat{background:#fff3c0;color:#6b4a10}.dupt{background:#e7e2ee;color:#4b3c63}.pc.dup img{filter:saturate(.55) brightness(.92)}
+.dupbox{margin:14px 16px 4px;padding:12px 14px;border-radius:16px;background:#fff;border:1px solid #ecdcc4;display:grid;gap:10px}.duphd{display:flex;gap:10px;align-items:center}.dupico{font-size:24px}.duphd b{display:block}.duphd small{color:var(--muted);font-size:12px}.dupdots{display:flex;gap:6px}.dupdots i{flex:1;height:8px;border-radius:99px;background:#efe4d3}.dupdots i.on{background:linear-gradient(90deg,#c9762a,#e9b04a)}
 [hidden]{display:none!important}
 </style></head><body>
 <div id="toast" class="toast" role="status"></div>
@@ -119,7 +121,7 @@ dialog{width:min(94vw,500px);max-height:92dvh;overflow:auto;border:0;border-radi
 <dialog id="dlg"><form id="dform" method="dialog"><div id="dbody"></div><p id="derr" class="error"></p><div class="dfoot" id="dfoot"></div></form></dialog>
 <input type="file" id="file" accept="image/*" hidden>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="cards.js?v=45"></script>
-<script src="pacotes.js?v=1"></script>
-<script src="app.js?v=45"></script>
+<script src="cards.js?v=46"></script>
+<script src="pacotes.js?v=2"></script>
+<script src="app.js?v=46"></script>
 </body></html>

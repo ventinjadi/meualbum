@@ -74,7 +74,7 @@ function render(dir=0){const d=cur.data,tot=allSlots(d).length,n=allSlots(d).fil
  const show=two?[L[view],L[view+1]]:[L[view]];$('book').className='book'+(two?' two':'');
  $('book').innerHTML=show.map(e=>!e?`<div class="page" style="display:grid;place-items:center;color:var(--muted)">${editing?'<button type="button" data-a="addpage" class="primary">＋ Nova página</button>':'<span class="serif" style="font-size:22px;opacity:.5">fim do álbum</span>'}</div>`:e.t==='sum'?sumHTML():e.t==='open'?`<div class="page abertura"><img src="arte/abertura.webp" alt="Abrindo um pacotinho de figurinhas"></div>`:e.t==='ch'?chapHTML(chOf(e.id)):pageHTML(d.pages.find(x=>x.id===e.id))).join('');
  $('book').style.setProperty('--dir',dir*14+'px');$('prev').disabled=view===0;$('next').disabled=view+(two?2:1)>=L.length&&!editing;justStuck=null;
- $('tabs').querySelector('.on')?.scrollIntoView({block:'nearest',inline:'center'});fillCards($('book'))}
+ $('tabs').querySelector('.on')?.scrollIntoView({block:'nearest',inline:'center'});fillCards($('book'));window.packsAfterRender?.()}
 const goPage=id=>entries().findIndex(e=>e.t==='pg'&&e.id===id);
 function pageItem(p){const f=filled(p),t=p.slots.length;return `<button type="button" class="it" data-gop="${esc(p.id)}"><span class="dot" style="background:${p.color}"></span><span class="grow"><b>${esc(p.name)}</b> <span class="muted" style="font-size:12px">pág. ${cur.data.pages.indexOf(p)+1} · ${f}/${t}</span><div class="bar"><i style="width:${t?f/t*100:0}%;background:${p.color}"></i></div></span>${f===t&&t?'<span>🏅</span>':''}</button>`}
 function sumHTML(){const d=cur.data,tot=allSlots(d).length,n=allSlots(d).filter(s=>figs.has(s.id)).length,recent=[...figs.values()].sort((a,b)=>b.conquered_on.localeCompare(a.conquered_on)||b.created_at.localeCompare(a.created_at)).slice(0,12),shiny=[...figs.values()].filter(f=>f.shiny).length;
@@ -223,8 +223,8 @@ async function stickFig(s){if(isCarta(s))return stickCard(s);const f=figs.get(s.
  catch(e){toast('Não consegui salvar: '+(e.message||e),5000)}}
 async function stickCard(s){const f=figs.get(s.id),n=numOf(s.id),ci=cardInfo(s);
  const v=await ask(`<h2>Carta nº ${n}</h2><p style="margin-top:4px"><b>${esc(ci.g.name)} · ${esc(msName(s.ms,ci.g.unit))}</b></p><div class="cardprev ${ci.mode}"><img id="cprev" alt="Carta"></div><label>Data da conquista</label><input id="sd" type="date" value="${f?.conquered_on||today()}"><label>Como foi (opcional)</label><textarea id="sno" rows="2" maxlength="500" placeholder="ex.: dormi cedo a semana toda!">${esc(f?.note||'')}</textarea>`,
-  [['cancel','Cancelar'],['ok',f?'Salvar':'Colar carta ✦','primary']],async()=>{try{$('cprev').src=await cardURL(s,600)}catch{}},()=>/^\d{4}-\d{2}-\d{2}$/.test($('sd').value)||($('derr').textContent='Escolha a data da conquista.',false));
- if(v!=='ok')return;toast('Colando…',8000);
+  (f?[['cancel','Cancelar'],['ok','Salvar','primary']]:[['cancel','Cancelar'],['ok','Colar só esta'],['pack','Ganhar pacote 🎁','primary']]),async()=>{try{$('cprev').src=await cardURL(s,600)}catch{}},()=>/^\d{4}-\d{2}-\d{2}$/.test($('sd').value)||($('derr').textContent='Escolha a data da conquista.',false));
+ if(v==='pack')return window.packFromSlot?.(s,$('sd').value);if(v!=='ok')return;toast('Colando…',8000);
  try{const [thumb,src]=await Promise.all([cardURL(s,360),cardURL(s,600)]),fields={thumb,src,px:50,py:50,conquered_on:$('sd').value,note:$('sno').value.slice(0,500),shiny:ci.mode!=='normal',won:true};
   const q=f?sb.from('mural_figurinhas').update(fields).eq('id',f.id):sb.from('mural_figurinhas').insert({user_id:user.id,album_id:cur.id,slot_id:s.id,...fields});const {data,error}=await q.select(FIGCOLS).single();if(error)throw error;
   if(!f&&prev.get(s.id)){await delRows([prev.get(s.id).id])}prev.delete(s.id);figs.set(s.id,data);justStuck=f?null:s.id;render();if(!f){const p=pageOf(s.id),done=filled(p)===p.slots.length;if(!ci.neg)confetti(ci.mode==='special'?260:ci.mode==='gold'?140:ci.mode==='holo'||done?90:40);toast(ci.mode==='special'?'Carta ESPECIAL! 💛✨':ci.neg?(ci.mode==='gold'?'Carta prateada registrada.':ci.mode==='holo'?'Carta furta-cor prateada registrada.':`Carta nº ${n} registrada.`):ci.mode==='gold'?'Carta LENDÁRIA dourada! 🏆':ci.mode==='holo'?'Carta furta-cor! ✨':`Carta nº ${n} colada! ✦`,3200)}else toast('Carta atualizada ✓')}
@@ -242,7 +242,7 @@ function seg(id,fn){$(id).onclick=e=>{const b=e.target.closest('[data-v]');if(b)
 function ask(html,btns,onopen,check){return new Promise(res=>{const d=$('dlg');$('dbody').innerHTML=html;$('derr').textContent='';
  $('dfoot').innerHTML=btns.map(([v,l,c])=>`<button type="${v==='cancel'?'button':'submit'}" value="${v}" class="${c||''}">${l}</button>`).join('');
  $('dfoot').querySelector('[value=cancel]')?.addEventListener('click',()=>d.close('cancel'));
- $('dform').onsubmit=e=>{const v=e.submitter?.value||'ok';if(v==='ok'&&check&&check()===false){e.preventDefault();return}};
+ $('dform').onsubmit=e=>{const v=e.submitter?.value||'ok';if(v!=='cancel'&&check&&check()===false){e.preventDefault();return}};
  d.onclose=()=>{res(d.returnValue);setTimeout(()=>{if(!d.open)$('dbody').innerHTML=''},0)};d.returnValue='';d.showModal();if(onopen)onopen()})}
 
 // ---------- Login
