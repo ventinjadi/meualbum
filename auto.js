@@ -30,6 +30,7 @@ function metrics(S,START,END){const ok=d=>d&&d>=START&&d<=END,V={};
  V['Dias com crise de ansiedade']=S.wb.filter(r=>ok(r.date)&&r.details?.anxiety?.occurred).length;V['Dias de brigas e conflitos']=S.wb.filter(r=>ok(r.date)&&r.details?.conflict?.occurred).length;
  // ciclo
  V['Menstruações do ano']=S.ciclo.filter(r=>ok(r.dia)&&r.registro?.start).length;
+ V['Gravidez']=S.ciclo.filter(r=>ok(r.dia)&&r.registro?.gravidez).length; // registrada no Ciclos (dia da confirmação)
  // tempo de tela (Pixel, minutos por dia)
  const tela=tally();for(const r of S.pixel){if(!ok(r.day))continue;tela.set(r.day,Math.max(tela.get(r.day)||0,+r.total||0))}
  V['Dias com até 2h30 de tela']=countIf(tela,t=>t<=150);V['Dias com até 3h30 de tela']=countIf(tela,t=>t>150&&t<=210);V['Dias com até 4h30 de tela']=countIf(tela,t=>t>210&&t<=270);V['Dias com mais de 5h30 de tela']=countIf(tela,t=>t>330);
