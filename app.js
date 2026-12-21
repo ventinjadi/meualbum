@@ -118,7 +118,7 @@ let sw=null;$('book').addEventListener('pointerdown',e=>{if(e.pointerType!=='mou
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>cur&&!$('album').hidden&&render(),150)});
 $('book').onclick=e=>{const a=e.target.closest('[data-a]');if(a){action(a.dataset.a,a.dataset);return}
  const g=e.target.closest('[data-gop]');if(g){go(goPage(g.dataset.gop),1);return}const rf=e.target.closest('[data-fig]');if(rf){viewFig(slotById(rf.dataset.fig));return}
- const s=e.target.closest('[data-slot]');if(!s)return;const slot=slotById(s.dataset.slot);if(editing){editSlot(slot);return}figs.has(slot.id)?viewFig(slot):stickFig(slot)};
+ const s=e.target.closest('[data-slot]');if(!s)return;const slot=slotById(s.dataset.slot);if(editing){editSlot(slot);return}if(!figs.has(slot.id)){const fg=s.querySelector('.fig.lock');if(fg&&!fg.classList.contains('peek')){document.querySelectorAll('.fig.lock.peek').forEach(x=>x.classList.remove('peek'));fg.classList.add('peek');return}}figs.has(slot.id)?viewFig(slot):stickFig(slot)};
 
 // ---------- Salvamento do álbum
 async function persist(next,title=cur.title){if(busy)throw Error('Aguarde a operação anterior.');busy=true;try{const updated_at=new Date().toISOString();const {data,error}=await sb.from('mural_albuns').update({title,data:next,updated_at}).eq('id',cur.id).eq('updated_at',cur.rev).select('updated_at').maybeSingle();if(error)throw error;if(!data)throw Error('Os dados mudaram em outro aparelho. Recarregue antes de editar.');cur.data=next;cur.title=title;cur.rev=data.updated_at}finally{busy=false}}
