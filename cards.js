@@ -6,7 +6,9 @@ const THEME_ATK=[[/água|hidrat/i,['Primeiro Gole','Copo Cheio','Fonte Fresca','
 [/dieta|déficit|calór/i,['Prato Colorido','Escolha Certa','Foco no Plano','Equilíbrio','Disciplina Doce','Força de Vontade','Constância','Corpo Nutrido','Hábito de Ouro','Meta Batida','Aurora Furta-cor','Lenda do Equilíbrio']],
 [/menstrua|ciclo/i,['Lua Nova','Ciclo Natural','Corpo Sábio','Bolsa Quentinha','Chá de Camomila','Maré da Lua','Fluxo da Vida','Força Feminina','Ritmo da Lua','Renascer','Aurora Furta-cor','Lenda da Lua']],
 [/ansiedade|briga|conflito/i,['Nuvem Cinza','Nó na Garganta','Coração Acelerado','Respira Fundo','Pé no Chão','Passa Logo','Calmaria','Volta ao Centro','Recomeço','Céu Abrindo','Aurora Prateada','Lenda da Tempestade']],
-[/energia|estresse|disciplina|foco/i,['Despertar','Mente Atenta','Passo Firme','Rotina Viva','Calma Ativa','Pulso Estável','Foco Total','Vontade de Ferro','Mente Afiada','Equilíbrio Pleno','Aurora Furta-cor','Lenda da Constância']],
+[/estresse n[ií]vel [45]/i,['Pavio Curto','Mente Fervendo','Prazo Apertado','Peso nos Ombros','Respira Fundo','Pé no Chão','Uma Coisa de Cada Vez','Pausa Necessária','Desacelera','Tempestade Passa','Aurora Prateada','Lenda da Tempestade']],
+[/estresse/i,['Chá Quentinho','Mente Leve','Lista em Dia','Passo a Passo','Respiro Calmo','Tudo no Lugar','Ombros Soltos','Mente Serena','Paz Interior','Equilíbrio Pleno','Aurora Furta-cor','Lenda da Calma']],
+[/energia|disciplina|foco/i,['Despertar','Mente Atenta','Passo Firme','Rotina Viva','Calma Ativa','Pulso Estável','Foco Total','Vontade de Ferro','Mente Afiada','Equilíbrio Pleno','Aurora Furta-cor','Lenda da Constância']],
 [/alegria|medo|surpresa|tristeza|amor|raiva|emoç/i,['Sentir é Viver','Coração Aberto','Escuta Interna','Respiro Fundo','Acolhimento','Autoconhecimento','Mente Clara','Maré Interior','Coração Valente','Alma Inteira','Aurora Furta-cor','Lenda do Coração']]];
 const EMOJI_FONT='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
 const CARD_PV={7:100,15:110,30:120,45:130,60:140,90:160,120:180,150:200,180:220,240:250,300:280,365:365};
