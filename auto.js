@@ -58,13 +58,13 @@ function metrics(S,START,END){const ok=d=>d&&d>=START&&d<=END,V={};
  const CARGA={'Puxada alta':'Puxada Alta (Cabo)','Tríceps com corda':'Tríceps na Polia com Corda','Leg press 45º':'Leg Press 45º (Máquina)','Cadeira extensora':'Cadeira Extensora (Máquina)','Cadeira flexora':'Cadeira Flexora (Máquina)','Cadeira adutora':'Cadeira Adutora (Máquina)','Elevação lateral':'Elevação Lateral (Halter)','Rosca direta':'Rosca Direta (Halter)','Rosca martelo':'Rosca Martelo (Halter)','Elevação pélvica':'Elevação Pélvica (Máquina)','Leg press unilateral reto':'Leg Press Unilateral (Máquina)','Cadeira abdutora':'Cadeira Abdutora (Máquina)'};
  const maxKg={};for(const h of (R.hevyHistory||[]))if(ok(h.date||ymd(h.start)))for(const e of h.exercises||[])for(const st of e.sets||[])if(st.type!=='warmup'&&+st.kg>0)maxKg[e.name]=Math.max(maxKg[e.name]||0,+st.kg);
  for(const [alb,hv] of Object.entries(CARGA))V[alb]=maxKg[hv]||0;
- // déficit calórico (mesma conta do Pulso): TMB + atividade + efeito térmico − consumido no Menu; na meta com 350 kcal ou mais
+ // déficit calórico (mesma conta do Pulso): TMB + atividade + efeito térmico − consumido no Menu; na meta definida no Pulso para cada dia (350 kcal se não houver meta)
  {const items=(S.menu?.[0]?.items)||[],bodies=(S.pulso||[]).filter(r=>r.kind==='body'&&r.data?.date).map(r=>r.data).sort((x,y)=>x.date.localeCompare(y.date)),days=new Map((S.pulso||[]).filter(r=>r.kind==='day'&&r.data?.date).map(r=>[r.data.date,r.data]));
-  const num=v=>v===null||v===undefined||v===''||!isFinite(+v)?null:+v,ate=new Map();
+  const num=v=>v===null||v===undefined||v===''||!isFinite(+v)?null:+v,ate=new Map(),goals=(S.pulso||[]).filter(r=>r.kind==='goal'&&r.data?.start&&+r.data.daily>0).map(r=>r.data).sort((x,y)=>y.start.localeCompare(x.start));
   for(const i of items){if(!ok(i.day)||!['done','extra'].includes(i.status)||!i.actual)continue;const f=i.actual;if(!(+f.qty>0&&+f.base>0)||num(f.n?.kcal)===null)continue;inc(ate,i.day,+f.n.kcal*+f.qty/+f.base)}
   let n=0;for(const [d,intake] of ate){const b=[...bodies].reverse().find(x=>x.date<=d),tmb=num(b?.tmb),c=days.get(d)||{};let active=c.mode==='manual'?num(c.active):num(R.daily?.[d]?.active);
    if(active===null&&num(c.other)!==null){const w=(R.activities||[]).filter(x=>x.date===d&&num(x.kcal)!==null);if(w.length)active=w.reduce((t,x)=>t+ +x.kcal,0)+ +c.other}
-   const thermal=num(c.thermic)??Math.round(intake*.1);if(tmb===null||active===null)continue;if(tmb+active+thermal-intake>=350)n++}
+   const thermal=num(c.thermic)??Math.round(intake*.1);if(tmb===null||active===null)continue;const g=goals.find(x=>x.start<=d);if(tmb+active+thermal-intake>=(g?+g.daily:350))n++}
   V['Dias na meta de déficit calórico']=n}
  // dinheiro guardado (Bolso): o que entrou a mais nas suas caixinhas no ano (depósitos − retiradas)
  {const B=S.bolso?.[0]||{},mine=new Set((B.boxes||[]).filter(b=>b.owner!=='third').map(b=>b.id));
