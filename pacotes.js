@@ -30,7 +30,7 @@ function mesaBox(){const sum=document.querySelector('#book .page.sum');if(!sum||
  box.onclick=openMesa;(sum.querySelector('.ph')||sum.firstElementChild).after(box)}
 
 window.packsAfterRender=()=>{chips();mesaBox();expButton()};
-window.packsOnOpen=()=>{chips();const n=packsOf(cur.data).length;if(n)packBanner(n,openNextPack)};
+window.packsOnOpen=async()=>{chips();try{await window.autoRun?.()}catch(e){console.warn(e)}chips();const n=packsOf(cur.data).length;if(n)packBanner(n,openNextPack)};
 window.packsOnShelf=()=>{const tot=albums.reduce((t,a)=>t+packsOf(a.data).length,0);if(!tot)return document.getElementById('pkban')?.remove();
  const al=albums.find(a=>packsOf(a.data).length);packBanner(tot,async()=>{await openAlbum(al.id);document.getElementById('pkban')?.remove();openNextPack()})};
 
