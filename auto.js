@@ -8,11 +8,11 @@ const countIf=(m,f)=>[...m.entries()].filter(([d,v])=>f(v,d)).length;
 const bestStreak=dates=>{const ds=[...new Set(dates)].sort();let best=0,run=0,prevT=null;for(const d of ds){const t=Date.parse(d+'T12:00:00Z');run=prevT!==null&&Math.round((t-prevT)/864e5)===1?run+1:1;prevT=t;best=Math.max(best,run)}return best};
 async function rows(table,cols){const {data,error}=await sb.from(table).select(cols);if(error){console.warn('auto',table,error.message);return[]}return data||[]}
 
-async function loadSources(){const [pausa,gota,emo,wb,ciclo,pixel,seq,cult,ritmo,fich,mara,prosa,diva,ensaio,lume,discos,pauta,camarim,pipoca]=await Promise.all([
+async function loadSources(){const [pausa,gota,emo,wb,ciclo,pixel,seq,cult,ritmo,fich,mara,prosa,diva,ensaio,lume,discos,pauta,camarim,pipoca,menu,pulso,bolso]=await Promise.all([
   rows('pausa_entries','payload'),rows('gota_items','kind,payload'),rows('emotion_entries','date,family'),rows('daily_wellbeing','date,details'),rows('ciclos_diario','dia,registro'),rows('pixel_days','day,total'),
   rows('sequencia_daily','day,data'),rows('cultivo_data','data'),rows('ritmo_state','payload'),rows('fichario_state','data'),rows('maratona_items','payload'),rows('prosa_items','payload'),rows('diva_items','payload'),
-  rows('ensaio_items','payload'),rows('lume_items','kind,payload'),rows('discos_albums','completed_at'),rows('pauta_state','data'),rows('camarim_entries','kind,data'),rows('pipoca_items','payload')]);
- return {pausa,gota,emo,wb,ciclo,pixel,seq,cult,ritmo,fich,mara,prosa,diva,ensaio,lume,discos,pauta,camarim,pipoca}}
+  rows('ensaio_items','payload'),rows('lume_items','kind,payload'),rows('discos_albums','completed_at'),rows('pauta_state','data'),rows('camarim_entries','kind,data'),rows('pipoca_items','payload'),rows('menu_state','items:data->items'),rows('pulso_records','kind,data'),rows('bolso_state','boxes:data->boxes,tx:data->tx')]);
+ return {pausa,gota,emo,wb,ciclo,pixel,seq,cult,ritmo,fich,mara,prosa,diva,ensaio,lume,discos,pauta,camarim,pipoca,menu,pulso,bolso}}
 
 // valor de cada série (nome da série → número), só com dados de START em diante
 function metrics(S,START,END){const ok=d=>d&&d>=START&&d<=END,V={};
@@ -58,6 +58,17 @@ function metrics(S,START,END){const ok=d=>d&&d>=START&&d<=END,V={};
  const CARGA={'Puxada alta':'Puxada Alta (Cabo)','Tríceps com corda':'Tríceps na Polia com Corda','Leg press 45º':'Leg Press 45º (Máquina)','Cadeira extensora':'Cadeira Extensora (Máquina)','Cadeira flexora':'Cadeira Flexora (Máquina)','Cadeira adutora':'Cadeira Adutora (Máquina)','Elevação lateral':'Elevação Lateral (Halter)','Rosca direta':'Rosca Direta (Halter)','Rosca martelo':'Rosca Martelo (Halter)','Elevação pélvica':'Elevação Pélvica (Máquina)','Leg press unilateral reto':'Leg Press Unilateral (Máquina)','Cadeira abdutora':'Cadeira Abdutora (Máquina)'};
  const maxKg={};for(const h of (R.hevyHistory||[]))if(ok(h.date||ymd(h.start)))for(const e of h.exercises||[])for(const st of e.sets||[])if(st.type!=='warmup'&&+st.kg>0)maxKg[e.name]=Math.max(maxKg[e.name]||0,+st.kg);
  for(const [alb,hv] of Object.entries(CARGA))V[alb]=maxKg[hv]||0;
+ // déficit calórico (mesma conta do Pulso): TMB + atividade + efeito térmico − consumido no Menu; na meta com 350 kcal ou mais
+ {const items=(S.menu?.[0]?.items)||[],bodies=(S.pulso||[]).filter(r=>r.kind==='body'&&r.data?.date).map(r=>r.data).sort((x,y)=>x.date.localeCompare(y.date)),days=new Map((S.pulso||[]).filter(r=>r.kind==='day'&&r.data?.date).map(r=>[r.data.date,r.data]));
+  const num=v=>v===null||v===undefined||v===''||!isFinite(+v)?null:+v,ate=new Map();
+  for(const i of items){if(!ok(i.day)||!['done','extra'].includes(i.status)||!i.actual)continue;const f=i.actual;if(!(+f.qty>0&&+f.base>0)||num(f.n?.kcal)===null)continue;inc(ate,i.day,+f.n.kcal*+f.qty/+f.base)}
+  let n=0;for(const [d,intake] of ate){const b=[...bodies].reverse().find(x=>x.date<=d),tmb=num(b?.tmb),c=days.get(d)||{};let active=c.mode==='manual'?num(c.active):num(R.daily?.[d]?.active);
+   if(active===null&&num(c.other)!==null){const w=(R.activities||[]).filter(x=>x.date===d&&num(x.kcal)!==null);if(w.length)active=w.reduce((t,x)=>t+ +x.kcal,0)+ +c.other}
+   const thermal=num(c.thermic)??Math.round(intake*.1);if(tmb===null||active===null)continue;if(tmb+active+thermal-intake>=350)n++}
+  V['Dias na meta de déficit calórico']=n}
+ // dinheiro guardado (Bolso): o que entrou a mais nas suas caixinhas no ano (depósitos − retiradas)
+ {const B=S.bolso?.[0]||{},mine=new Set((B.boxes||[]).filter(b=>b.owner!=='third').map(b=>b.id));
+  V['Dinheiro guardado']=(B.tx||[]).filter(t=>mine.has(t.box)&&ok(t.date)).reduce((s,t)=>s+(t.kind==='deposit'?+t.amount:t.kind==='withdraw'?-t.amount:0),0)/100}
  // estudo (Fichário, minutos)
  V['Horas de estudo no ano']=(S.fich[0]?.data?.sessions||[]).filter(s=>ok(s.date)).reduce((t,s)=>t+(+s.min||0),0)/60;
  // lazer
